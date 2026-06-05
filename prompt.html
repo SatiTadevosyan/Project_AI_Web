@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Հրահանգագիտություն — ԱԲ Կրթություն</title>
+<link rel="stylesheet" href="style.css">
+<style>
+body { overflow: hidden; }
+.slide-container { position: fixed; inset: 0; display: flex; flex-direction: column; background: var(--navy); }
+.progress-bar { position: absolute; top: 0; left: 0; height: 3px; background: linear-gradient(90deg, var(--purple), var(--gold2)); transition: width 0.4s ease; z-index: 10; }
+.slide-viewport { flex: 1; position: relative; overflow: hidden; margin-top: 68px; }
+.slide { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 60px; opacity: 0; transition: opacity 0.45s ease; overflow-y: auto; pointer-events: none; }
+.slide.active { opacity: 1; pointer-events: all; }
+.slide-inner { max-width: 960px; width: 100%; }
+.slide-dark { background: linear-gradient(135deg, #0a1128, #1a2d5a); }
+.slide-navy { background: var(--navy); }
+.slide-divider { background: linear-gradient(135deg, #2d0a69, #1a0a3d); }
+.slide-title { font-size: clamp(1.8rem,4vw,3rem); font-weight: 900; line-height: 1.2; margin-bottom: 16px; background: linear-gradient(135deg, #fff 0%, var(--purple3) 50%, var(--gold2) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.slide-subtitle { font-size: 1rem; color: rgba(255,255,255,0.6); max-width: 680px; line-height: 1.75; }
+.slide-tag { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.15em; color: var(--gold2); margin-bottom: 14px; text-transform: uppercase; }
+.slide-heading { font-size: clamp(1.3rem,3vw,2rem); font-weight: 800; margin-bottom: 18px; color: #fff; }
+.slide-text { font-size: 0.95rem; color: rgba(255,255,255,0.7); line-height: 1.8; }
+table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 0.85rem; }
+th { background: rgba(108,63,201,0.3); padding: 10px 14px; text-align: left; color: var(--gold2); font-weight: 700; }
+td { padding: 8px 14px; border-bottom: 1px solid var(--border); color: rgba(255,255,255,0.7); vertical-align: top; }
+tr:hover td { background: rgba(255,255,255,0.03); }
+.compare-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+.compare-box { border-radius: 14px; padding: 16px 18px; font-size: 0.87rem; line-height: 1.7; }
+.bad-box { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); }
+.bad-box .box-lbl { color: #ef4444; font-weight: 800; font-size: 0.8rem; margin-bottom: 8px; }
+.good-box { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); }
+.good-box .box-lbl { color: #10b981; font-weight: 800; font-size: 0.8rem; margin-bottom: 8px; }
+.good-box p, .bad-box p { color: rgba(255,255,255,0.72); }
+.three-col { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; margin-top: 16px; }
+.info-card { background: var(--glass); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+.info-card h4 { font-size: 0.88rem; font-weight: 800; color: var(--gold2); margin-bottom: 6px; }
+.info-card p, .info-card li { font-size: 0.82rem; color: rgba(255,255,255,0.6); line-height: 1.65; }
+.info-card ul { list-style: none; }
+.info-card ul li { padding: 3px 0 3px 14px; position: relative; }
+.info-card ul li::before { content: '•'; position: absolute; left: 0; color: var(--purple3); }
+.task-box { background: var(--glass); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 14px; }
+.task-box h4 { font-size: 0.92rem; font-weight: 800; color: var(--gold2); margin-bottom: 8px; }
+.task-box p { font-size: 0.87rem; color: rgba(255,255,255,0.65); margin-bottom: 10px; line-height: 1.65; }
+.task-box textarea { width: 100%; border-radius: 10px; border: 1px solid var(--border); background: rgba(255,255,255,0.05); color: #fff; padding: 10px 14px; font-size: 0.87rem; resize: vertical; min-height: 80px; font-family: inherit; }
+.task-box textarea::placeholder { color: rgba(255,255,255,0.3); }
+.tag-pill { display: inline-block; padding: 4px 12px; border-radius: 50px; font-size: 0.75rem; font-weight: 700; margin-bottom: 6px; }
+.tag-purple { background: rgba(108,63,201,0.2); color: var(--purple3); border: 1px solid rgba(108,63,201,0.35); }
+.tag-gold { background: rgba(212,160,23,0.15); color: var(--gold2); border: 1px solid rgba(212,160,23,0.3); }
+.star-table { width: 100%; border-collapse: collapse; margin-top: 14px; }
+.star-table th { background: rgba(108,63,201,0.25); padding: 9px 12px; font-size: 0.82rem; color: var(--gold2); }
+.star-table td { padding: 9px 12px; border-bottom: 1px solid var(--border); font-size: 0.83rem; color: rgba(255,255,255,0.7); }
+.stars span { cursor: pointer; font-size: 1.1rem; transition: transform 0.15s; }
+.stars span:hover { transform: scale(1.2); }
+.slide-controls { position: fixed; bottom: 0; left: 0; right: 0; z-index: 20; background: rgba(8,15,34,0.92); backdrop-filter: blur(20px); border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: center; gap: 16px; padding: 12px 24px; }
+.btn-nav { padding: 9px 22px; border-radius: 10px; font-size: 0.88rem; font-weight: 700; border: 1px solid var(--border); background: var(--glass); color: #fff; cursor: pointer; font-family: inherit; transition: all 0.2s; }
+.btn-nav:hover { background: rgba(108,63,201,0.25); border-color: var(--purple2); }
+.btn-nav:disabled { opacity: 0.3; cursor: default; }
+.slide-counter { font-size: 0.82rem; color: rgba(255,255,255,0.5); min-width: 60px; text-align: center; }
+
+/* ԳՈՐԾՆԱԿԱՆ ԲԱԺՆԻ ԼՐԱՑՈՒՑԻՉ ՈՃԵՐ */
+:root {
+  --light: #f8f8fc;
+  --mid: #eeeef6;
+  --muted: #6b6b8a;
+  --red: #e53e3e;
+  --red-bg: #fff5f5;
+  --green: #38a169;
+  --green-bg: #f0fff4;
+  --card: #ffffff;
+}
+.slide-light { background: var(--light) !important; color: #1a1a2e !important; align-items: flex-start; justify-content: flex-start; padding-top: 36px; }
+.slide-light .slide-heading { color: #1a1a2e !important; }
+.slide-light .slide-text { color: var(--muted) !important; }
+.slide-light table td { color: #1a1a2e !important; }
+.slide-light th { background: #1a1a2e !important; color: #fff !important; }
+.slide-light .label { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: #6c63ff; margin-bottom: 10px; font-weight: 600; }
+.cards { display: grid; gap: 16px; width: 100%; }
+.cards-2 { grid-template-columns: 1fr 1fr; }
+.cards-3 { grid-template-columns: 1fr 1fr 1fr; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; color: #1a1a2e; }
+.card-label { font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #6c63ff; margin-bottom: 8px; }
+.card h4 { font-size: 0.95rem; font-weight: 700; color: #1a1a2e; margin-bottom: 6px; }
+.card p { font-size: 0.88rem; color: var(--muted); line-height: 1.6; margin: 0; }
+.card.bad { border-color: #feb2b2; background: var(--red-bg); }
+.card.good { border-color: #9ae6b4; background: var(--green-bg); }
+.card.dark-card { background: rgba(108,99,255,0.08); border-color: rgba(108,99,255,0.2); }
+.հրահանգ-bad, .հրահանգ-good { border-radius: 10px; padding: 16px 20px; margin-bottom: 12px; font-size: 0.92rem; line-height: 1.6; text-align: left; }
+.հրահանգ-bad { background: var(--red-bg); border-left: 4px solid var(--red); color: #742a2a; }
+.հրահանգ-good { background: var(--green-bg); border-left: 4px solid var(--green); color: #1a4731; }
+.հրահանգ-tag { font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 6px; display: block; }
+.tag-bad { color: var(--red); }
+.tag-good { color: var(--green); }
+.slide-light tr:nth-child(even) td { background: var(--mid); }
+td input[type="text"], td select { width: 100%; border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font-size: 0.85rem; background: #fff; color: #1a1a2e; outline: none; }
+.input-answer { width: 100%; border: 1.5px solid var(--border); border-radius: 8px; padding: 10px 14px; font-size: 0.9rem; background: #fff; color: #1a1a2e; resize: vertical; min-height: 56px; outline: none; margin-top: 6px; }
+.options-row { display: flex; gap: 16px; margin-top: 10px; flex-wrap: wrap; }
+.options-row label { display: flex; align-items: center; gap: 6px; font-size: 0.88rem; color: var(--muted); cursor: pointer; }
+.options-row input[type="radio"] { accent-color: #6c63ff; width: 15px; height: 15px; cursor: pointer; }
+blockquote { background: var(--mid); border-left: 4px solid #6c63ff; border-radius: 0 10px 10px 0; padding: 16px 20px; font-size: 0.95rem; line-height: 1.7; color: #1a1a2e; margin-bottom: 16px; font-style: italic; text-align: left; }
+.numbered-list { list-style: none; width: 100%; }
+.numbered-list li { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 14px; font-size: 0.92rem; color: #1a1a2e; line-height: 1.6; text-align: left; }
+.badge { min-width: 28px; height: 28px; background: #6c63ff; color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+.checklist { list-style: none; }
+.checklist li { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 10px; font-size: 0.92rem; line-height: 1.6; color: #1a1a2e; text-align: left; }
+.checklist li::before { content: '☐'; font-size: 1rem; color: var(--muted); flex-shrink: 0; margin-top: 1px; }
+.sift-row { display: flex; gap: 12px; margin-bottom: 10px; align-items: flex-start; text-align: left; }
+.sift-letter { width: 44px; height: 44px; background: #6c63ff; color: #fff; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; font-weight: 900; flex-shrink: 0; }
+.sift-content h4 { font-size: 0.93rem; font-weight: 700; margin-bottom: 2px; color: #1a1a2e; }
+.sift-content p { font-size: 0.85rem; color: var(--muted); margin: 0; }
+.warning { background: #fffbeb; border: 1px solid #f6e05e; border-radius: 10px; padding: 14px 18px; font-size: 0.9rem; color: #744210; line-height: 1.6; margin-top: 12px; text-align: left; }
+.warning strong { color: #92400e; }
+.star-rating { display: flex; gap: 4px; }
+.star-rating span { font-size: 1.3rem; cursor: pointer; color: #ddd; transition: color 0.15s, transform 0.1s; user-select: none; line-height: 1; }
+.star-rating span.on { color: #f6ad55; }
+.star-rating span:hover { transform: scale(1.2); }
+.dot-grid { display: flex; gap: 8px; justify-content: center; margin-bottom: 32px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: #a78bfa; opacity: 0.4; }
+.dot.on { opacity: 1; }
+.summary-row { display: flex; align-items: center; gap: 16px; padding: 10px 16px; border-radius: 10px; background: var(--card); border: 1px solid var(--border); margin-bottom: 8px; font-size: 0.9rem; text-align: left; color: #1a1a2e; }
+.summary-num { width: 30px; height: 30px; background: #6c63ff; color: #fff; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; flex-shrink: 0; }
+.summary-title { font-weight: 700; flex: 1; }
+.summary-skill { color: var(--muted); font-size: 0.83rem; flex: 1; }
+.summary-stars { flex-shrink: 0; }
+#hint { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); font-size: 11px; color: rgba(255,255,255,0.25); letter-spacing: 0.5px; pointer-events: none; z-index: 100; }
+.slide-scroll { max-height: calc(100vh - 120px); overflow-y: auto; width: 100%; padding-right: 4px; }
+.answer-toggle { background: none; border: 1px solid #6c63ff; color: #6c63ff; padding: 8px 20px; border-radius: 20px; cursor: pointer; font-size: 0.88rem; font-family: var(--font); margin-bottom: 12px; transition: all 0.2s; margin-top: 12px; }
+.answer-toggle:hover { background: #6c63ff; color: #fff; }
+.answer-box { display: none; width: 100%; margin-top: 12px; }
+.answer-box.open { display: block; }
+.հրահանգ-write { width: 100%; border: 1.5px dashed #6c63ff; border-radius: 10px; padding: 12px 16px; font-size: 0.9rem; color: #1a1a2e; background: rgba(108,99,255,0.04); resize: vertical; min-height: 72px; outline: none; transition: border-color 0.2s, background 0.2s; margin-top: 8px; }
+.հրահանգ-write:focus { border-color: #6c63ff; border-style: solid; background: #fff; }
+</style>
+</head>
+<body>
+<nav id="navbar">
+  <div class="nav-brand">
+    <div class="nav-brand-icon">ԱԲ</div>
+    ԱԲ Կրթություն
+  </div>
+  <ul class="nav-links" id="navMenu">
+    <li><a class="nav-link" href="index.html">Գլխավոր</a></li>
+    <li><a class="nav-link" href="about.html">Մեր մասին</a></li>
+    <li><a class="nav-link active" href="usumnakan.html">Ուսումնական</a></li>
+    <li><a class="nav-link" href="khagher.html">Խաղեր</a></li>
+    <li><a class="nav-link" href="kap.html">Կապ</a></li>
+  </ul>
+  <button class="nav-cta" onclick="location.href='usumnakan.html'">Սկսել ուսուցումը</button>
+  <button class="nav-toggle" id="navToggle" aria-label="menu">☰</button>
+</nav>
+
+<div class="progress-bar" id="progressBar"></div>
+<div class="slide-container">
+ <div class="slide-viewport" id="sv">
+
+  <!-- S1 -->
+  <div class="slide slide-dark active" id="s1">
+   <div class="slide-inner" style="text-align:center">
+    <div class="slide-tag">ԱԲ Կրթական Ուղեցույց · Մոդուլ 4</div>
+    <h1 class="slide-title">Հրահանգագիտություն (Prompt Literacy)</h1>
+    <p class="slide-subtitle" style="margin:0 auto; text-align:center">Արդյունավետ և թույլ հրահանգներ — Սովորեք հիմնական սկզբունքները, տեսեք տարբերությունները և ձևակերպեք ավելի արդյունավետ հրահանգներ։<br>Օրինակները վերցված են հատուկ ընտրված թույլ և արդյունավետ հրահանգների հավաքածուից։</p>
+    <div style="margin-top:40px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap">
+      <span style="padding:6px 16px; border-radius:50px; background:rgba(212,160,23,0.15); color:var(--gold2); font-size:0.8rem; border:1px solid rgba(212,160,23,0.3)">35 Սլայդ</span>
+      <span style="padding:6px 16px; border-radius:50px; background:rgba(108,63,201,0.15); color:var(--purple3); font-size:0.8rem; border:1px solid rgba(108,63,201,0.3)">8 Տեխնիկա</span>
+      <span style="padding:6px 16px; border-radius:50px; background:rgba(16,185,129,0.12); color:#10b981; font-size:0.8rem; border:1px solid rgba(16,185,129,0.3)">7 Առաջադրանք</span>
+    </div>
+   </div>
+  </div>
+
+  <!-- S2 -->
+  <div class="slide slide-navy" id="s2">
+   <div class="slide-inner">
+    <div class="slide-tag">Սահմանում</div>
+    <h2 class="slide-heading">Ի՞նչ է հրահանգագիտությունը</h2>
+    <p class="slide-text">Հրահանգագիտությունը (Prompt literacy) այն հմտությունն է, որը թույլ է տալիս նախագծել, գնահատել և վերանայել արհեստական բանականության համակարգերին տրվող հրահանգները՝ ճշգրիտ, օգտակար և նպատակային արդյունքներ ստանալու համար։<br><br>Այն գրագիտության տեսակ է՝ ընթերցանության, գրելու կամ տվյալների գրագիտության նման։</p>
+    <div class="three-col" style="margin-top:22px">
+      <div class="info-card" style="border-color:rgba(212,160,23,0.4)">
+        <h4 style="color:var(--gold2)">🎯 Նախագծել (Design)</h4>
+        <p>Պլանավորեք հրահանգը նախքան այն ձևակերպելը։ Նախ մտածեք ձեր նպատակի, լսարանի և ձևաչափի մասին։</p>
+      </div>
+      <div class="info-card" style="border-color:rgba(108,63,201,0.4)">
+        <h4 style="color:var(--purple3)">🔍 Գնահատել (Evaluate)</h4>
+        <p>Ստուգեք՝ արդյոք պատասխանը ծառայել է ձեր նպատակին։ Մի ընդունեք առաջին արդյունքը — չափեք այն ձեր իրական կարիքի հիման վրա։</p>
+      </div>
+      <div class="info-card" style="border-color:rgba(16,185,129,0.4)">
+        <h4 style="color:#10b981">🔄 Վերանայել (Revise)</h4>
+        <p>Կատարելագործեք այն․ լավագույն հրահանգները սովորաբար բազմիցս վերաշարադրվում են։</p>
+      </div>
+    </div>
+   </div>
+  </div>
+
+  <!-- S3 -->
+  <div class="slide slide-navy" id="s3">
+   <div class="slide-inner">
+    <div class="slide-tag">Կարևորություն</div>
+    <h2 class="slide-heading">Ինչու է հրահանգագիտությունը կարևոր</h2>
+    <div class="three-col">
+      <div class="info-card">
+        <h4>📚 Սովորելու համար</h4>
+        <p>Լավ հրահանգները բացում են բացատրություններ, օրինակներ և հակաօրինակներ, ոչ միայն վերջնական պատասխաններ։</p>
+      </div>
+      <div class="info-card">
+        <h4>🏫 Դասավանդման համար</h4>
+        <p>Դասավանդողները կարող են ցույց տալ մտածողության ընթացքը և AI-ի օգտագործումը դարձնել քննադատական վերլուծության վարժություն։</p>
+      </div>
+      <div class="info-card">
+        <h4>💼 Աշխատանքի համար</h4>
+        <p>AI-ի արդյունքի որակը կախված է հրահանգի որակից։</p>
+      </div>
+    </div>
+    <div style="margin-top:20px; padding:16px 18px; border-radius:12px; background:rgba(212,160,23,0.1); border:1px solid rgba(212,160,23,0.25)">
+      <p style="font-size:0.88rem; color:rgba(255,255,255,0.72)">💡 <strong style="color:var(--gold2)">Կարևոր է նշել.</strong> Եթե չեք կարող հստակ ձևակերպել ձեր պահանջը, մոդելը կկռահի, և դուք չեք իմանա՝ արդյոք այն ճիշտ է կռահել, թե ոչ։</p>
+    </div>
+   </div>
+  </div>
+
+  <!-- S4 -->
+  <div class="slide slide-navy" id="s4">
+   <div class="slide-inner">
+    <div class="slide-tag">Արդյունավետ հրահանգի կառուցվածքը</div>
+    <h2 class="slide-heading">Արդյունավետ հրահանգի կառուցվածքը</h2>
+    <table>
+      <tr><th>Տարր</th><th>Հարց</th><th>Օրինակ</th></tr>
+      <tr><td><strong style="color:var(--gold2)">Դեր (Role)</strong></td><td>Ո՞վ պետք է լինի մոդելը</td><td>«Դու ավագ դպրոցի կենսաբանության ուսուցիչ ես…»</td></tr>
+      <tr><td><strong style="color:var(--gold2)">Խնդիր (Task)</strong></td><td>Ի՞նչ պետք է անել</td><td>«Բացատրիր դոմինանտ և ռեցեսիվ գեները»</td></tr>
+      <tr><td><strong style="color:var(--gold2)">Համատեքստ (Context)</strong></td><td>Ի՞նչ նախնական տեղ. է անհրաժեշտ</td><td>«…15-ամյա սովորողների համար, առանց նախնական գիտելիքների»</td></tr>
+      <tr><td><strong style="color:var(--gold2)">Ձևաչափ (Format)</strong></td><td>Ինչ կառուցվածք ունենա պատասխանը</td><td>«Երեք կարճ պարբերություն և մեկ համեմատություն»</td></tr>
+      <tr><td><strong style="color:var(--gold2)">Սահմանափ. (Constraints)</strong></td><td>Ծավալ, ոճ</td><td>«Մինչև 150 բառ, առանց ժարգոնի»</td></tr>
+      <tr><td><strong style="color:var(--gold2)">Օրինակներ (Examples)</strong></td><td>Անհրաժ. դեպքում բեր օրինակ</td><td>«Օրինակ՝ այսպես…»</td></tr>
+    </table>
+   </div>
+  </div>
+
+  <!-- S5 -->
+  <div class="slide slide-navy" id="s5">
+   <div class="slide-inner">
+    <div class="slide-tag">Թույլ և արդյունավետ հրահանգ՝ մեկ հայացքով</div>
+    <h2 class="slide-heading">Թույլ և արդյունավետ հրահանգ՝ մեկ հայացքով</h2>
+    <table>
+      <tr><th>Թույլ</th><th>Արդյունավետ</th></tr>
+      <tr><td>Անորոշ նպատակ</td><td>Հստակ ձևակերպված նպատակ</td></tr>
+      <tr><td>Բացակայում է լսարանը կամ համատեքստը</td><td>Նշված է լսարանը</td></tr>
+      <tr><td>Մոդելի դերը սահմանված չէ</td><td>Սահմանված է մոդելի դեր</td></tr>
+      <tr><td>Ձևաչափը նշված չէ</td><td>Տրված է արդյունքի ձևաչափ</td></tr>
+      <tr><td>Չկան սահմանափակումներ</td><td>Նշված են ծավալը, ոճը, սահմանափ.</td></tr>
+      <tr><td>Չկան օրինակներ</td><td>Ներառում է օրինակ անհրաժ. դեպքում</td></tr>
+    </table>
+   </div>
+  </div>
+
+  <!-- S6 -->
+  <div class="slide slide-navy" id="s6">
+   <div class="slide-inner">
+    <div class="slide-tag">Օրինակներ · Օրինակ 1 · Ստեղծագործական Գրություն</div>
+    <h2 class="slide-heading">Role Prompting · Tree of Thoughts</h2>
+    <div class="compare-row">
+      <div class="compare-box bad-box">
+        <div class="box-lbl">❌ Թույլ</div>
+        <p>"Tell me about neural prosthetics."</p>
+        <div style="margin-top:10px; font-size:0.8rem; color:rgba(239,68,68,0.8)">Չկա միջավայր, ծավալ կամ ոճ — արդյունքը կլինի մակերեսային։</div>
+      </div>
+      <div class="compare-box good-box">
+        <div class="box-lbl">✅ Արդյունավետ</div>
+        <p>"You are a science-fiction author. Set a story 50 years in the future where neural prosthetics are commonplace. First, brainstorm three scenarios; then choose the most compelling and write a 500-word story focused on identity and ethics. End with rising action, climax, and resolution."</p>
+      </div>
+    </div>
+   </div>
+  </div>
+
+  <!-- S7 -->
+  <div class="slide slide-navy" id="s7">
+   <div class="slide-inner">
+    <div class="slide-tag">Օրինակներ · Օրինակ 2 · Հասկացության Բացատրություն</div>
+    <h2 class="slide-heading">Role Prompting · Contextual</h2>
+    <div class="compare-row">
+      <div class="compare-box bad-box">
+        <div class="box-lbl">❌ Թույլ</div>
+        <p>"Explain genetic inheritance."</p>
+        <div style="margin-top:10px; font-size:0.8rem; color:rgba(239,68,68,0.8)">Լսարանը հստակ չէ — կստացվի դասագրքային պատասխան։</div>
+      </div>
+      <div class="compare-box good-box">
+        <div class="box-lbl">✅ Արդյունավետ</div>
+        <p>"Imagine you're a friendly science teacher explaining genetic inheritance to high-school students. Use analogies and real-world examples (eye color, common genetic diseases) to make dominant/recessive genes, genotype, and phenotype easy to understand."</p>
+      </div>
+    </div>
+   </div>
+  </div>
+
+  <!-- S8 -->
+  <div class="slide slide-navy" id="s8">
+   <div class="slide-inner">
+    <div class="slide-tag">Օրինակներ · Օրինակ 3 · Վերլուծություն</div>
+    <h2 class="slide-heading">Contextual · Chain of Thought</h2>
+    <div class="compare-row">
+      <div class="compare-box bad-box">
+        <div class="box-lbl">❌ Թույլ</div>
+        <p>"What are the pros and cons of stem cell therapy?"</p>
+        <div style="margin-top:10px; font-size:0.8rem; color:rgba(239,68,68,0.8)">Չկան գնահատման չափանիշներ — կստացվի մակերեսային ցանկ։</div>
+      </div>
+      <div class="compare-box good-box">
+        <div class="box-lbl">✅ Արդյունավետ</div>
+        <p>"You are a medical researcher. Compare autologous, allogeneic, and iPSC stem cell therapies. For each, discuss target diseases, risks, ethical concerns, and clinical stage. Think step by step, then conclude which are most promising and why."</p>
+      </div>
+    </div>
+   </div>
+  </div>
+
+  <!-- S9 -->
+  <div class="slide slide-navy" id="s9">
+   <div class="slide-inner">
+    <div class="slide-tag">Գործիքակազմ · Ութ տեխնիկա</div>
+    <h2 class="slide-heading">Ութ տեխնիկա</h2>
+    <table>
+      <tr><th>Տեխնիկա</th><th>Նկարագրություն</th></tr>
+      <tr><td>Առանց օրինակների (Zero-shot)</td><td>Հարցրեք ուղղակիորեն, առանց օրինակների։</td></tr>
+      <tr><td>Օրինակներով (Few-shot)</td><td>Ցույց տվեք 1–3 օրինակ ձևանմուշից։</td></tr>
+      <tr><td>Քայլ առ քայլ (Chain of Thought)</td><td>Խնդրեք մոդելին հիմնավորել քայլ առ քայլ։</td></tr>
+      <tr><td>Ընդհանուր պատկերից (Step-back)</td><td>Նախ հեռանցեք, հետո խորացեք։</td></tr>
+      <tr><td>Դերային (Role Prompting)</td><td>Տվեք մոդելին կոնկրետ ինքնություն։</td></tr>
+      <tr><td>Մտքերի ծառ (Tree of Thoughts)</td><td>Ճյուղավորեք տարբերակները, ապա ընտրեք։</td></tr>
+      <tr><td>Համատեքստային (Contextual Prompting)</td><td>Տրամադրեք շրջապատող նախնական տեղեկատվություն։</td></tr>
+      <tr><td>Համակարգային (System Prompting)</td><td>Սահմանեք կանոններ ամբողջ պատասխանի համար։</td></tr>
+    </table>
+   </div>
+  </div>
+
+  <!-- S10 -->
+  <div class="slide slide-navy" id="s10">
+   <div class="slide-inner">
+    <div class="slide-tag">Տեխնիկաների մանրամասն վերլուծություն · 1</div>
+    <h2 class="slide-heading">1 Դերային Հրահանգավորում · Role Prompting</h2>
+    <p class="slide-text">Մոդելին տվեք կոնկրետ դեր։ Դա ազդում է բառապաշարի, խորության և լսարանի հարմարեցման վրա։</p>
+    <div class="compare-row">
+      <div class="compare-box bad-box">
+        <div class="box-lbl">Մինչև</div>
+        <p>"Explain the ethical issues in gene editing."</p>
+      </div>
+      <div class="compare-box good-box">
+        <div class="box-lbl">Հետո</div>
+        <p>"You are a bioethics specialist. Explain the ethical issues in CRISPR gene editing in humans, contrasting somatic vs. germline editing. Cover benefits, risks, and societal implications including eugenics and equitable access."</p>
+      </div>
+    </div>
+   </div>
+  </div>
+
+  <!-- S11 -->
+  <div class="slide slide-navy" id="s11">
+   <div class="slide-inner">
+    <div class="slide-tag">Տեխնիկաների մանրամասն վերլուծություն · 2</div>
+    <h2 class="slide-heading">2 Քայլ առ Քայլ Մտածողություն · Chain of Thought</h2>
+    <p class="slide-text">Խնդրեք մոդելին կառուցել պատասխանն աստիճանաբար։ Ստանում եք ավելի հստակ, ստուգելի բացատրություն։</p>
+    <div class="compare-row">
+      <div class="compare-box bad-box">
+        <div class="box-lbl">Մինչև</div>
+        <p>"What are the consequences of a heart transplant?"</p>
+      </div>
+      <div class="compare-box good-box">
+        <div class="box-lbl">Հետո</div>
+        <p>"Let's think step by step. First, what is the purpose of a heart transplant? Second, immediate surgical risks. Third, long-term lifestyle implications. Fourth, psychological impact on patient and family. Finally, summarize positives and negatives."</p>
+      </div>
+    </div>
+   </div>
+  </div>
+
+  <!-- S12 -->
+  <div class="slide slide-navy" id="s12">
+   <div class="slide-inner">
+    <div class="slide-tag">Տեխնիկաների մանրամասն վերլուծություն · 3</div>
+    <h2 class="slide-heading">3 Օրինակներով Հրահանգավորում · Few-shot Prompting</h2>
+    <p class="slide-text">Մոդելին ցույց տվեք օրինակ, ոչ թե միայն նկարագրություն։ Մոդելը ճանաչում է ձևանմուշը և կիրառում այն։</p>
+    <div class="compare-row">
+      <div class="compare-box bad-box">
+        <div class="box-lbl">Մինչև</div>
+        <p>"Categorize: 'Actively listen to your partner.'"</p>
+      </div>
+      <div class="compare-box good-box">
+        <div class="box-lbl">Հետո</div>
+        <p>"Categorize each piece of advice. 'Communicate openly.' → Communication. 'Forgive each other.' → Conflict Resolution. Now categorize: 'Actively listen to your partner.' → ?"</p>
+      </div>
+    </div>
+   </div>
+  </div>
+
+  <!-- S13 -->
+  <div class="slide slide-navy" id="s13">
+   <div class="slide-inner">
+    <div class="slide-tag">Տեխնիկաների մանրամասն վերլուծություն · 4</div>
+    <h2 class="slide-heading">4 Համատեքստային Հրահանգավորում · Contextual Prompting</h2>
+    <p class="slide-text">Տվեք միջավայր՝ ով կկարդա, ինչու է պետք, ինչ սահմանափակումներ կան։ Անծանոթ մարդը պետք է հասկանա առաջադրանքը միայն հրահանգից։</p>
+    <div class="compare-row">
+      <div class="compare-box bad-box">
+        <div class="box-lbl">Մինչև</div>
+        <p>"Write a summary of climate change."</p>
+      </div>
+      <div class="compare-box good-box">
+        <div class="box-lbl">Հետո</div>
+        <p>"You are writing for a school newsletter aimed at 14-year-old students with no prior science background. Summarize the main causes and effects of climate change in 150 words. Avoid jargon. Use one relatable example."</p>
+      </div>
+    </div>
+   </div>
+  </div>
+
+  <!-- S14 -->
+  <div class="slide slide-navy" id="s14">
+   <div class="slide-inner">
+    <div class="slide-tag">Տեխնիկաների մանրամասն վերլուծություն · 5</div>
+    <h2 class="slide-heading">5 Ընդհանուր պատկերից մոտեցում · Step-back Prompting</h2>
+    <p class="slide-text">Սկզբում դիտարկիր ընդհանուր սկզբունքը, հետո անցիր մանրամասներին։</p>
+    <div class="compare-row">
+      <div class="compare-box bad-box">
+        <div class="box-lbl">Մինչև</div>
+        <p>"Why did the Soviet Union collapse?"</p>
+      </div>
+      <div class="compare-box good-box">
+        <div class="box-lbl">Հետո</div>
+        <p>"First, what are the general principles that explain the collapse of large empires or political unions? Then, apply those principles to explain why the Soviet Union collapsed in 1991."</p>
+      </div>
+    </div>
+   </div>
+  </div>
+
+  <!-- S15 -->
+  <div class="slide slide-navy" id="s15">
+   <div class="slide-inner">
+    <div class="slide-tag">Տեխնիկաների մանրամասն վերլուծություն · 6</div>
+    <h2 class="slide-heading">6 Մտքերի ծառ · Tree of Thoughts</h2>
+    <p class="slide-text">Ստեղծիր մի քանի տարբերակ, ապա ընտրիր լավագույնը։</p>
+    <div class="compare-row">
+      <div class="compare-box bad-box">
+        <div class="box-lbl">Մինչև</div>
+        <p>"Write an opening line for a novel about artificial intelligence."</p>
+      </div>
+      <div class="compare-box good-box">
+        <div class="box-lbl">Հետո</div>
+        <p>"Generate three different opening lines for a novel about artificial intelligence — one suspenseful, one philosophical, one humorous. Then choose the strongest and explain why."</p>
+      </div>
+    </div>
+   </div>
+  </div>
+
+  <!-- S16 -->
+  <div class="slide slide-navy" id="s16">
+   <div class="slide-inner">
+    <div class="slide-tag">Տեխնիկաների մանրամասն վերլուծություն · 7</div>
+    <h2 class="slide-heading">7 Առանց Օրինակների Հրահանգավորում · Zero-shot Prompting</h2>
+    <p class="slide-text">Ուղղակի հարց՝ առանց օրինակ ներկայացնելու։ Արդյունավետ է, երբ խնդիրը հստակ է։</p>
+    <div class="compare-row">
+      <div class="compare-box bad-box">
+        <div class="box-lbl">Մինչև</div>
+        <p>"Translate this."</p>
+      </div>
+      <div class="compare-box good-box">
+        <div class="box-lbl">Հետո</div>
+        <p>"Translate the following sentence from English to formal Armenian: 'The meeting has been postponed to next Thursday.'"</p>
+      </div>
+    </div>
+   </div>
+  </div>
+
+  <!-- S17 -->
+  <div class="slide slide-navy" id="s17">
+   <div class="slide-inner">
+    <div class="slide-tag">Տեխնիկաների մանրամասն վերլուծություն · 8</div>
+    <h2 class="slide-heading">8 Համակարգային Հրահանգավորում · System Prompting</h2>
+    <p class="slide-text">Սահմանեք կանոններ, որոնք կառավարում են մոդելի ամբողջ պատասխանը — ոճը, դերը, սահմանափակումները — մինչև հիմնական հարցը տալը։</p>
+    <div class="compare-row">
+      <div class="compare-box bad-box">
+        <div class="box-lbl">Մինչև</div>
+        <p>"Answer my biology questions."</p>
+      </div>
+      <div class="compare-box good-box">
+        <div class="box-lbl">Հետո</div>
+        <p>"You are a patient biology tutor for university first-year students. Always use analogies before technical definitions. Never use jargon without explaining it. Under 200 words. Question: What is the difference between mitosis and meiosis?"</p>
+      </div>
+    </div>
+   </div>
+  </div>
+
+  <!-- S18 -->
+  <div class="slide slide-navy" id="s18">
+   <div class="slide-inner">
+    <div class="slide-tag">Թույլ հրահանգների տարածված սխալներ</div>
+    <h2 class="slide-heading">Թույլ հրահանգների տարածված սխալներ</h2>
+    <table>
+      <tr><th>#</th><th>Սխալ</th><th>Բացատրություն</th></tr>
+      <tr><td>1</td><td>Միայն թեմա</td><td>«Պատմիր ֆոտոսինթեզի մասին» — մոդելին ոչինչ չի տալիս կողմնորոշվելու համար</td></tr>
+      <tr><td>2</td><td>Բացակայող լսարան</td><td>Տարբեր լսարաններ պահանջում են տարբեր մակարդակի բացատրություն</td></tr>
+      <tr><td>3</td><td>Հաջողության չափանիշ չկա</td><td>Չի հստակեցվում՝ ինչն է համարվում լավ պատասխան</td></tr>
+      <tr><td>4</td><td>Չափազանց շատ նպատակներ</td><td>Միաժամանակ շատ պահանջներ՝ մակերեսային արդյունքի պատճառ</td></tr>
+      <tr><td>5</td><td>Առաջին պատասխանի ընդունում</td><td>Հրահանգը պետք է վերանայվի, ոչ թե ընդունվի միանգամից</td></tr>
+    </table>
+   </div>
+  </div>
+
+  <!-- S19 -->
+  <div class="slide slide-navy" id="s19">
+   <div class="slide-inner">
+    <div class="slide-tag">Ստուգաթերթ · Ուղարկելուց առաջ</div>
+    <h2 class="slide-heading">Ստուգաթերթ · Ուղարկելուց առաջ</h2>
+    <div class="three-col">
+      <div class="info-card">
+        <h4>C · Context · Համատեքստ</h4>
+        <p>Արդյո՞ք տրվել է անհրաժեշտ նախնական տեղեկատվություն</p>
+      </div>
+      <div class="info-card">
+        <h4>L · Length · Ծավալ</h4>
+        <p>Սահմանվա՞ծ է պատասխանի ցանկալի երկարությունը</p>
+      </div>
+      <div class="info-card">
+        <h4>E · Examples · Օրինակներ</h4>
+        <p>Մեկ-երկու օրինակ կհստակեցնե՞ր պահանջվածը</p>
+      </div>
+    </div>
+    <div class="compare-row" style="margin-top:14px">
+      <div class="info-card">
+        <h4>A · Audience · Լսարան</h4>
+        <p>Հստակ է՝ ում համար է պատասխանը</p>
+      </div>
+      <div class="info-card">
+        <h4>R · Role & Format · Դեր և Ձևաչափ</h4>
+        <p>Սահմանվա՞ծ են դերը և արդյունքի կառուցվածքը</p>
+      </div>
+    </div>
+   </div>
+  </div>
+
+  <!-- S20 -->
+  <div class="slide slide-dark" id="s20">
+   <div class="slide-inner">
+    <div class="slide-tag">Եզրակացություն</div>
+    <h2 class="slide-heading">Եզրակացություն</h2>
+    <p class="slide-text" style="font-size:1.05rem; line-height:2">
+      • Հրահանգները գրություն են։ Եվ ինչպես ցանկացած գրություն, դրանք լավանում են վերանայման միջոցով։<br>
+      • Կոնկրետությունը հաղթում է անորոշությանը — նշեք լսարանը, ձևաչափը և նպատակը։<br>
+      • Ցույց տվեք, ոչ թե միայն ասեք — մեկ օրինակը հաճախ ավելի արդյունավետ է, քան կանոնների պարբերությունը։<br>
+      • Դարձրեք մտածողությունը տեսանելի — խնդրեք մոդելին մտածել քայլ առ քայլ։<br>
+      • Առաջին արդյունքը դիտեք որպես սևագիր — վերանայեք հրահանգը, ոչ թե ձեր ակնկալիքները։<br><br>
+      <span style="color:var(--gold2); font-size:0.9rem">Օրինակները վերցված են մոտ 150 թույլ և արդյունավետ հրահանգների զույգերից կազմված հատուկ հավաքածուից։</span>
+    </p>
+   </div>
+  </div>
+
+  <!-- SLIDE 21: PRACTICAL TITLE -->
+  <div class="slide slide-dark" id="s21">
+    <div class="label">ԱԲ Կրթական Ուղեցույց · Մոդուլ 5</div>
+    <h1>Պրակտիկ բաժին</h1>
+    <p class="subtitle">Փորձիր ինքդ</p>
+    <p>Կիրառիր քննադատական մտածողություն՝ AI-ի հետ ճիշտ և պատասխանատու աշխատելու համար։</p>
+  </div>
+
+  <!-- SLIDE 22: TASK 1 INTRO -->
+  <div class="slide slide-light" id="s22">
+    <div class="slide-inner">
+      <div class="label">Առաջադրանք 1</div>
+      <h2>Գտիր սխալները</h2>
+      <div class="label" style="margin-bottom:14px;">🎯 Նպատակ</div>
+      <p>Զարգացնել AI-ի ստեղծած տեքստը <strong>քննադատաբար գնահատելու</strong> կարողությունը։</p>
+      <blockquote>
+        «Համաշխարհային առաջին համալսարանը՝ Բոլոնիայի համալսարանը, հիմնվել է 1888 թվականին Իտալիայում։ Այն հիմնադրել է Ռենե Դեկարտը՝ փիլիսոփա և մաթեմատիկոս, ում ամենահայտնի աշխատությունը «Աստվածային կատակերգությունն» է։ Բոլոնիայի համաձայնագիրը, որը ստորագրվել է 1999 թվականին Եվրոպայի 47 երկրների կողմից, ուղղված է բարձրագույն կրթության ստանդարտացմանը։»
+      </blockquote>
+      <p style="color:var(--muted); font-size:0.88rem;">Այս տեքստը AI-ի կողմից ստեղծված է և պարունակում է <strong>4 փաստական սխալ</strong>։ Կարո՞ղ ես գտնել բոլորը։</p>
+    </div>
+  </div>
+
+  <!-- SLIDE 23: TASK 1 TABLE (editable) -->
+  <div class="slide slide-light" id="s23">
+    <div class="slide-inner slide-scroll">
+      <div class="label">Առաջադրանք 1 · Աշխատաթերթ</div>
+      <h2>Լրացրու աղյուսակը</h2>
+      <table>
+        <thead>
+          <tr><th>#</th><th>Սխալ արտահայտություն</th><th>Ինչն է սխալ</th><th>Ճիշտ տարբերակ</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td><input type="text" placeholder="Մեջբերիր սխալ արտահայտությունը…"></td><td><input type="text" placeholder="Բացատրիր…"></td><td><input type="text" placeholder="Ճիշտ տարբերակը…"></td></tr>
+          <tr><td>2</td><td><input type="text" placeholder="Մեջբերիր սխալ արտահայտությունը…"></td><td><input type="text" placeholder="Բացատրիր…"></td><td><input type="text" placeholder="Ճիշտ տարբերակը…"></td></tr>
+          <tr><td>3</td><td><input type="text" placeholder="Մեջբերիր սխալ արտահայտությունը…"></td><td><input type="text" placeholder="Բացատրիր…"></td><td><input type="text" placeholder="Ճիշտ տարբերակը…"></td></tr>
+          <tr><td>4</td><td><input type="text" placeholder="Մեջբերիր սխալ արտահայտությունը…"></td><td><input type="text" placeholder="Բացատրիր…"></td><td><input type="text" placeholder="Ճիշտ տարբերակը…"></td></tr>
+        </tbody>
+      </table>
+      <button class="answer-toggle" onclick="toggleAnswer(this)">✅ Ցույց տուր պատասխանները</button>
+      <div class="answer-box">
+        <table>
+          <thead><tr><th>#</th><th>Սխալ</th><th>Ճիշտ</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>«1888 թ.»</td><td>Բոլոնիայի համալսարանը հիմնվել է <strong>1088 թ.</strong></td></tr>
+            <tr><td>2</td><td>«Ռենե Դեկարտը հիմնել է»</td><td>Դեկարտը (1596–1650) ապրել է <strong>6 դար ուշ</strong> — հիմնադիր կարող չէ լինել</td></tr>
+            <tr><td>3</td><td>«Աստվածային կատակերգությունն»</td><td>Դա <strong>Դանթե Ալիգիերիի</strong> գործն է, Դեկարտինը՝ «Դիսկուրս մեթոդի մասին»</td></tr>
+            <tr><td>4</td><td>«47 երկիր»</td><td>Բոլոնյան հռչակագիրը ստորագրել են <strong>29 երկիր</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="warning">💬 <strong>Մտածիր։</strong> Ի՞նչ կզգայիր, եթե AI-ն այս տեքստը գրեր քո ռեֆերատի համար, և դու ուղղակի ներկայացնեիր։</div>
+    </div>
+  </div>
+
+  <!-- SLIDE 24: TASK 2 EXAMPLES -->
+  <div class="slide slide-light" id="s24">
+    <div class="slide-inner slide-scroll">
+      <div class="label">Առաջադրանք 2</div>
+      <h2>Բարելավիր հրահանգ-ը</h2>
+      <p><strong>Նպատակ։</strong> Հասկանալ, թե ինչպես հրահանգ-ի որակը ուղղակիորեն ազդում է AI-ի արդյունքի վրա։</p>
+      <div class="cards cards-2" style="margin-bottom:16px;">
+        <div>
+          <div class="հրահանգ-bad">
+            <span class="հրահանգ-tag tag-bad">❌ Վատ հրահանգ</span>
+            Գրիր կլիմայի փոփոխության մասին
+          </div>
+          <p style="font-size:0.82rem; color:var(--muted);">→ Ընդհանուր, մակերեսային 5 նախադասություն</p>
+        </div>
+        <div>
+          <div class="հրահանգ-good">
+            <span class="հրահանգ-tag tag-good">✅ Լավ հրահանգ</span>
+            Գրիր 400 բառանոց ակադեմիական հոդված կլիմայի փոփոխության տնտեսական հետևանքների մասին՝ 2020–2024 թթ. IPCC տվյալների հիման վրա, APA ոճով
+          </div>
+          <p style="font-size:0.82rem; color:var(--muted);">→ Կառուցված, փաստարկված, ճիշտ ոճով</p>
+        </div>
+      </div>
+      <div class="cards cards-2">
+        <div>
+          <div class="հրահանգ-bad">
+            <span class="հրահանգ-tag tag-bad">❌ Վատ հրահանգ</span>
+            Բացատրիր մեքենայական ուսուցումը
+          </div>
+          <p style="font-size:0.82rem; color:var(--muted);">→ Ընդհանուր, հանրագիտարանային հատված</p>
+        </div>
+        <div>
+          <div class="հրահանգ-good">
+            <span class="հրահանգ-tag tag-good">✅ Լավ հրահանգ</span>
+            Բացատրիր մեքենայական ուսուցումը 18-ամյա ուսանողի համար, ով տեխնիկական ֆոն չունի, բեր 3 կոնկրետ օրինակ Netflix-ից կամ Spotify-ից, 200 բառի սահմաններում
+          </div>
+          <p style="font-size:0.82rem; color:var(--muted);">→ Կոնկրետ, հասկանալի, նպատակային</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 25: TASK 2 FRAMEWORK -->
+  <div class="slide slide-light" id="s25">
+    <div class="slide-inner">
+      <div class="label">Առաջադրանք 2 · Կառուցվածք</div>
+      <h2>Ինչու՞ է լավ հրահանգ-ն ավելի արդյունավետ</h2>
+      <div class="cards cards-3">
+        <div class="card dark-card">
+          <div class="card-label">Ձևաչափ</div>
+          <h4>Format</h4>
+          <p>«400 բառ», «APA ոճ», «ցուցակ»</p>
+        </div>
+        <div class="card dark-card">
+          <div class="card-label">Լսարան</div>
+          <h4>Audience</h4>
+          <p>«ուսանող», «մասնագետ», «ոչ տեխնիկ»</p>
+        </div>
+        <div class="card dark-card">
+          <div class="card-label">Համատեքստ</div>
+          <h4>Context</h4>
+          <p>Ո՞ր ժամանակաշրջան, ո՞ր ոլորտ</p>
+        </div>
+        <div class="card dark-card">
+          <div class="card-label">Սահմաններ</div>
+          <h4>Constraints</h4>
+          <p>Ինչ <strong>ներառել</strong>, ինչ <strong>բացառել</strong></p>
+        </div>
+        <div class="card dark-card">
+          <div class="card-label">Նպատակ</div>
+          <h4>Purpose</h4>
+          <p>Ի՞նչու է գրվում, ո՞ւմ համար</p>
+        </div>
+        <div class="card" style="border: 2px dashed #6c63ff; display:flex; align-items:center; justify-content:center;">
+          <p style="color:#6c63ff; font-weight:700; text-align:center; font-size:0.9rem;">Կոնկրետ = Ավելի լավ արդյունք</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 26: TASK 2 YOUR TURN (editable) -->
+  <div class="slide slide-light" id="s26">
+    <div class="slide-inner slide-scroll">
+      <div class="label">Առաջադրանք 2 · Քո հերթն է</div>
+      <h2>Բարելավիր հետևյալ հրահանգ-ները</h2>
+      <ul class="numbered-list">
+        <li>
+          <span class="badge">1</span>
+          <div style="width:100%;">
+            <div class="հրահանգ-bad" style="margin-bottom:6px;"><span class="հրահանգ-tag tag-bad">❌</span>Պատմի՛ր Հայաստանի պատմության մասին</div>
+            <label style="font-size:0.83rem; color:var(--muted); display:block; margin-bottom:2px;">Քո բարելավված հրահանգ-ը։</label>
+            <textarea class="հրահանգ-write" placeholder="Գրիր այստեղ…"></textarea>
+          </div>
+        </li>
+        <li>
+          <span class="badge">2</span>
+          <div style="width:100%;">
+            <div class="հրահանգ-bad" style="margin-bottom:6px;"><span class="հրահանգ-tag tag-bad">❌</span>Գրիր սոցիալական մեդիայի մասին</div>
+            <label style="font-size:0.83rem; color:var(--muted); display:block; margin-bottom:2px;">Քո բարելավված հրահանգ-ը։</label>
+            <textarea class="հրահանգ-write" placeholder="Գրիր այստեղ…"></textarea>
+          </div>
+        </li>
+        <li>
+          <span class="badge">3</span>
+          <div style="width:100%;">
+            <div class="հրահանգ-bad" style="margin-bottom:6px;"><span class="հրահանգ-tag tag-bad">❌</span>Ռեֆերատ գրիր</div>
+            <label style="font-size:0.83rem; color:var(--muted); display:block; margin-bottom:2px;">Քո բարելավված հրահանգ-ը։</label>
+            <textarea class="հրահանգ-write" placeholder="Գրիր այստեղ…"></textarea>
+          </div>
+        </li>
+        <li>
+          <span class="badge">4</span>
+          <div style="width:100%;">
+            <div class="հրահանգ-bad" style="margin-bottom:6px;"><span class="հրահանգ-tag tag-bad">❌</span>Օգնիր ինձ սովորել</div>
+            <label style="font-size:0.83rem; color:var(--muted); display:block; margin-bottom:2px;">Քո բարելավված հրահանգ-ը։</label>
+            <textarea class="հրահանգ-write" placeholder="Գրիր այստեղ…"></textarea>
+          </div>
+        </li>
+      </ul>
+      <div class="warning">🔍 <strong>Ստուգիր։</strong> Ուղարկիր նախ վատ, ապա լավ հրահանգ-ը ChatGPT-ում կամ Claude-ում։ Համեմատիր արդյունքները։</div>
+    </div>
+  </div>
+
+  <!-- SLIDE 27: TASK 3 PASSAGES (editable table) -->
+  <div class="slide slide-light" id="s27">
+    <div class="slide-inner slide-scroll">
+      <div class="label">Առաջադրանք 3</div>
+      <h2>Մա՞րդ, թե՞ AI</h2>
+      <p><strong>Նպատակ։</strong> Ճանաչել AI-ի ստեղծած տեքստի բնորոշ հատկությունները։</p>
+      <div class="cards cards-2">
+        <div class="card">
+          <div class="card-label">Տեքստ Ա</div>
+          <p>«Մայրս ինձ հաճախ ասում էր՝ "Ամեն բան ունի իր ժամը"։ Ես երբեք ամբողջությամբ չհասկացա դա, մինչև այն ձմռան օրը, երբ ձախողվեցի ընդունելության քննությունից... Ատելիությամբ ու հուսախաբությամբ տուն վերադառնալիս հասկացա, որ ճամփան, ոչ թե հասած կետը, այն է, ինչ ձևավորում է մարդուն»։</p>
+        </div>
+        <div class="card">
+          <div class="card-label">Տեքստ Բ</div>
+          <p>«Ձախողումը կարևոր ուսուցողական փորձ է։ Ուսումնասիրությունները ցույց են տալիս, որ մարդիկ, ովքեր ձախողման փորձ ունեն, ավելի լավ արդյունքների են հասնում ապագայում։ Կարևոր է ձախողումը դիտարկել որպես անձնական աճի հնարավորություն, ոչ թե վերջ»։</p>
+        </div>
+      </div>
+      <table style="margin-top:16px;">
+        <thead><tr><th>Չափանիշ</th><th>Տեքստ Ա</th><th>Տեքստ Բ</th></tr></thead>
+        <tbody>
+          <tr><td>Անձնական փորձ</td><td><input type="text" placeholder="Կա՞, թե ոչ…"></td><td><input type="text" placeholder="Կա՞, թե ոչ…"></td></tr>
+          <tr><td>Կոնկրետ մանրամասներ</td><td><input type="text" placeholder="Կա՞, թե ոչ…"></td><td><input type="text" placeholder="Կա՞, թե ոչ…"></td></tr>
+          <tr><td>Հույզ</td><td><input type="text" placeholder="Կա՞, թե ոչ…"></td><td><input type="text" placeholder="Կա՞, թե ոչ…"></td></tr>
+          <tr><td>Ընդհանրացումներ</td><td><input type="text" placeholder="Կա՞, թե ոչ…"></td><td><input type="text" placeholder="Կա՞, թե ոչ…"></td></tr>
+          <tr><td>«Ուսումնասիրությունները ցույց են տալիս» ոճ</td><td><input type="text" placeholder="Կա՞, թե ոչ…"></td><td><input type="text" placeholder="Կա՞, թե ոչ…"></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SLIDE 28: TASK 3 MARKERS -->
+  <div class="slide slide-light" id="s28">
+    <div class="slide-inner">
+      <div class="label">Առաջադրանք 3 · AI-ի ոճ</div>
+      <h2>AI-ի տեքստի բնորոշ հատկություններ</h2>
+      <div class="cards cards-2">
+        <div class="card bad">
+          <div class="card-label">AI-ի ոճի նշաններ</div>
+          <ul class="numbered-list" style="margin-top:4px;">
+            <li><span class="badge" style="background:#e53e3e;">1</span><div>Օգտագործում է «Կարևոր է...», «Ուսումնասիրությունները ցույց են տալիս...»</div></li>
+            <li><span class="badge" style="background:#e53e3e;">2</span><div>Հավասարակշռված, բայց <strong>ոչ անձնական</strong> դիտարկումներ</div></li>
+            <li><span class="badge" style="background:#e53e3e;">3</span><div>Խուսափում է <strong>կոնկրետ, ստուգելի</strong> ամսաթվերից</div></li>
+            <li><span class="badge" style="background:#e53e3e;">4</span><div><strong>Կաղապարային</strong> կառուցվածք (ներածություն → 3 կետ → եզրակացություն)</div></li>
+            <li><span class="badge" style="background:#e53e3e;">5</span><div>Հազվադեպ <strong>կատեգորիկ</strong> — միշտ «կողմ ու դեմ»</div></li>
+          </ul>
+        </div>
+        <div class="card good">
+          <div class="card-label">Կիրառիր</div>
+          <h4>Քո առաջադրանքը</h4>
+          <p>Վերցրու AI-ի ստեղծած ցանկացած հատված (ChatGPT-ից կամ Claude-ից) և <strong>նույնականացրու</strong> վերը նշված ոճային հատկություններից <strong>առնվազն 3-ը</strong>։</p>
+          <br>
+          <p>Ո՞ր հատկանիշն ամենահեշտ էր ճանաչել։</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 29: TASK 4 HALLUCINATION (editable) -->
+  <div class="slide slide-light" id="s29">
+    <div class="slide-inner slide-scroll">
+      <div class="label">Առաջադրանք 4</div>
+      <h2>Hallucination-ների որս</h2>
+      <div class="cards cards-2" style="margin-bottom:16px;">
+        <div class="card">
+          <div class="card-label">📖 Ի՞նչ է hallucination-ը</div>
+          <p>AI-ը «հայտնագործում» է գոյություն <strong>չունեցող</strong> փաստեր, հոդվածներ, հղումներ կամ մեջբերումներ՝ վստահ ձայնով ներկայացնելով դրանք։</p>
+        </div>
+        <div class="card bad">
+          <div class="card-label">⚠️ Տիպիկ օրինակ</div>
+          <p>ChatGPT-ին խնդրել են ավելացնել 5 ակադեմիական հղում կրթության ոլորտում AI-ի մասին։ AI-ն ներկայացրեց 5 «հոդված»՝ ճիշտ ձևաչափով (հեղինակ, տարի, ամսագիր), սակայն <strong>ոչ մեկը</strong> իրականում գոյություն չուներ։</p>
+        </div>
+      </div>
+      <div class="label">🔬 Հետազոտական առաջադրանք</div>
+      <ul class="numbered-list">
+        <li><span class="badge">1</span><div>ChatGPT-ին կամ Claude-ին խնդրիր՝ <em>«Տուր 3 ակադեմիական աղբյուր (հեղինակ, վերնագիր, տարի, ամսագիր) արհեստական բանականության ազդեցության մասին բարձրագույն կրթության ոլորտում»</em></div></li>
+        <li><span class="badge">2</span><div>Ստուգիր <strong>Google Scholar</strong>, <strong>Semantic Scholar</strong> կամ <strong>PubMed</strong>-ում</div></li>
+        <li><span class="badge">3</span><div>Լրացրու ստուգման աղյուսակը</div></li>
+      </ul>
+      <table style="margin-top:12px;">
+        <thead><tr><th>#</th><th>Հեղինակ</th><th>Ամսագիր</th><th>Գոյություն ունի՞</th><th>Ստուգման աղբյուր</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>1</td>
+            <td><input type="text" placeholder="Հեղինակի անուն…"></td>
+            <td><input type="text" placeholder="Ամսագրի անվանում…"></td>
+            <td>
+              <select>
+                <option value="">Ընտրիր…</option>
+                <option value="yes">✅ Այո</option>
+                <option value="no">❌ Ոչ</option>
+              </select>
+            </td>
+            <td><input type="text" placeholder="Google Scholar…"></td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td><input type="text" placeholder="Հեղինակի անուն…"></td>
+            <td><input type="text" placeholder="Ամսագրի անվանում…"></td>
+            <td>
+              <select>
+                <option value="">Ընտրիր…</option>
+                <option value="yes">✅ Այո</option>
+                <option value="no">❌ Ոչ</option>
+              </select>
+            </td>
+            <td><input type="text" placeholder="Google Scholar…"></td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td><input type="text" placeholder="Հեղինակի անուն…"></td>
+            <td><input type="text" placeholder="Ամսագրի անվանում…"></td>
+            <td>
+              <select>
+                <option value="">Ընտրիր…</option>
+                <option value="yes">✅ Այո</option>
+                <option value="no">❌ Ոչ</option>
+              </select>
+            </td>
+            <td><input type="text" placeholder="Google Scholar…"></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="warning">⚠️ <strong>Կանոն։</strong> Ոչ մի AI-ի կողմից տրված հղում չի կարող ռեֆերատ ներառվել <strong>ստուգման</strong> բացակայությամբ։</div>
+    </div>
+  </div>
+
+  <!-- SLIDE 10: TASK 5 SCENARIOS 1-3 (interactive radio) -->
+  <div class="slide slide-light" id="s30">
+    <div class="slide-inner slide-scroll">
+      <div class="label">Առաջադրանք 5</div>
+      <h2>Արդար օգտագործո՞ւմ, թե՞ Գրագողություն</h2>
+      <p style="margin-bottom:16px;"><strong>Նպատակ։</strong> Կարդա յուրաքանչյուր սցենար և որոշիր՝ <strong>ընդունելի է, թե ոչ</strong>։</p>
+      <div class="cards" style="grid-template-columns:1fr; gap:10px;">
+        <div class="card">
+          <div class="card-label">Սցենար 1</div>
+          <p>Արամը ChatGPT-ից ստացել է 10 գաղափար ռեֆերատի թեմայի շուրջ, ընտրել է 3-ը, հետո <strong>ինքն</strong> է գրել ամբողջ ռեֆերատը։</p>
+          <div class="options-row">
+            <label><input type="radio" name="s1" value="a"> Ընդունելի</label>
+            <label><input type="radio" name="s1" value="b"> Անընդունելի</label>
+            <label><input type="radio" name="s1" value="c"> Կախված է</label>
+          </div>
+          <textarea class="input-answer" placeholder="Բացատրիր քո պատասխանը…"></textarea>
+        </div>
+        <div class="card">
+          <div class="card-label">Սցենար 2</div>
+          <p>Նարինեն Claude-ից ստացել է ամբողջ ռեֆերատ, փոխել է 3 նախադասություն, ներկայացրել որպես <strong>սեփական</strong>։</p>
+          <div class="options-row">
+            <label><input type="radio" name="s2" value="a"> Ընդունելի</label>
+            <label><input type="radio" name="s2" value="b"> Անընդունելի</label>
+            <label><input type="radio" name="s2" value="c"> Կախված է</label>
+          </div>
+          <textarea class="input-answer" placeholder="Բացատրիր քո պատասխանը…"></textarea>
+        </div>
+        <div class="card">
+          <div class="card-label">Սցենար 3</div>
+          <p>Դասախոս Վահանը AI-ով ստուգել է ուսանողների ռեֆերատների <strong>ոճական</strong> սխալները (ոչ բովանդակությունը) և ուղղել է դրանք։</p>
+          <div class="options-row">
+            <label><input type="radio" name="s3" value="a"> Ընդունելի</label>
+            <label><input type="radio" name="s3" value="b"> Անընդունելի</label>
+            <label><input type="radio" name="s3" value="c"> Կախված է</label>
+          </div>
+          <textarea class="input-answer" placeholder="Բացատրիր քո պատասխանը…"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 11: TASK 5 SCENARIOS 4-5 + GUIDELINE (interactive) -->
+  <div class="slide slide-light" id="s31">
+    <div class="slide-inner slide-scroll">
+      <div class="label">Առաջադրանք 5 · Շարունակություն</div>
+      <h2>Սցենարներ 4–5 և ուղեցույց</h2>
+      <div class="cards" style="grid-template-columns:1fr; gap:10px; margin-bottom:16px;">
+        <div class="card">
+          <div class="card-label">Սցենար 4</div>
+          <p>Անին AI-ով թարգմանել է անգլերեն աղբյուր, ապա <strong>մեջբերել է</strong> այն, նշելով ինչպես սկզբնաղբյուրը, այնպես էլ AI-ով կատարված թարգմանությունը։</p>
+          <div class="options-row">
+            <label><input type="radio" name="s4" value="a"> Ընդունելի</label>
+            <label><input type="radio" name="s4" value="b"> Անընդունելի</label>
+            <label><input type="radio" name="s4" value="c"> Կախված է</label>
+          </div>
+          <textarea class="input-answer" placeholder="Բացատրիր քո պատասխանը…"></textarea>
+        </div>
+        <div class="card">
+          <div class="card-label">Սցենար 5</div>
+          <p>Դավիթը AI-ով ստեղծել է ծրագրի կոդ, որտեղ AI-ի օգտագործումը <strong>թույլ չի տրված</strong>, բայց Turnitin-ը չի հայտնաբերել։</p>
+          <div class="options-row">
+            <label><input type="radio" name="s5" value="a"> Ընդունելի</label>
+            <label><input type="radio" name="s5" value="b"> Անընդունելի</label>
+            <label><input type="radio" name="s5" value="c"> Կախված է</label>
+          </div>
+          <textarea class="input-answer" placeholder="Բացատրիր քո պատասխանը…"></textarea>
+        </div>
+      </div>
+      <div class="cards cards-2">
+        <div class="card good">
+          <div class="card-label">✅ Ընդունելի</div>
+          <ul style="list-style:none; font-size:0.88rem; line-height:2;">
+            <li>✔ Brainstorming, գաղափարներ</li>
+            <li>✔ Ոճական ստուգում</li>
+            <li>✔ Թարգմանություն (+ հղում)</li>
+            <li>✔ Ուղղագրության ստուգում</li>
+            <li>✔ Կառուցվածքի ակնարկ</li>
+          </ul>
+        </div>
+        <div class="card bad">
+          <div class="card-label">❌ Անընդունելի</div>
+          <ul style="list-style:none; font-size:0.88rem; line-height:2;">
+            <li>✘ Ամբողջ ռեֆերատ ներկայացնել</li>
+            <li>✘ Բովանդակությունը AI-ով փոխարինել</li>
+            <li>✘ Հղում չնշել</li>
+            <li>✘ Կոդ / թեստ AI-ով (եթե արգելված է)</li>
+            <li>✘ Գնահատականը AI-ով ստանձնել</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 12: TASK 6 SOURCE RELIABILITY (editable) -->
+  <div class="slide slide-light" id="s32">
+    <div class="slide-inner slide-scroll">
+      <div class="label">Առաջադրանք 6</div>
+      <h2>Աղբյուրի հուսալիություն</h2>
+      <p style="margin-bottom:12px;"><strong>Ստուգման շրջանակ — SIFT</strong></p>
+      <div style="margin-bottom:16px;">
+        <div class="sift-row"><div class="sift-letter">S</div><div class="sift-content"><h4>Կանգնիր (Stop)</h4><p>Մի՛ կիսիր անմիջապես — ստուգիր</p></div></div>
+        <div class="sift-row"><div class="sift-letter">I</div><div class="sift-content"><h4>Ուսումնասիրիր աղբյուրը (Investigate)</h4><p>Ո՞վ է հրատարակողը</p></div></div>
+        <div class="sift-row"><div class="sift-letter">F</div><div class="sift-content"><h4>Գտիր ավելի լավ աղբյուր (Find)</h4><p>Արդյո՞ք ուրիշ կայքեր հաստատում են</p></div></div>
+        <div class="sift-row"><div class="sift-letter">T</div><div class="sift-content"><h4>Հետևիր հայտարարություններին (Trace)</h4><p>Ո՞րն է սկզբնաղբյուրը</p></div></div>
+      </div>
+      <table>
+        <thead><tr><th>Աղբյուր</th><th>Հուսալիություն (1–5)</th><th>Ինչու</th></tr></thead>
+        <tbody>
+          <tr><td>Wikipedia (հղումներով)</td><td><input type="text" placeholder="1–5"></td><td><input type="text" placeholder="Բացատրիր…"></td></tr>
+          <tr><td>Peer-reviewed journal</td><td><input type="text" placeholder="1–5"></td><td><input type="text" placeholder="Բացատրիր…"></td></tr>
+          <tr><td>ChatGPT-ի ուղղակի պատասխան</td><td><input type="text" placeholder="1–5"></td><td><input type="text" placeholder="Բացատրիր…"></td></tr>
+          <tr><td>Անանուն բլոգ</td><td><input type="text" placeholder="1–5"></td><td><input type="text" placeholder="Բացատրիր…"></td></tr>
+          <tr><td>BBC News հոդված</td><td><input type="text" placeholder="1–5"></td><td><input type="text" placeholder="Բացատրիր…"></td></tr>
+          <tr><td>Perplexity AI (հղումներով)</td><td><input type="text" placeholder="1–5"></td><td><input type="text" placeholder="Բացատրիր…"></td></tr>
+          <tr><td>Ֆեյսբուքյան «ուսանողի» գրառում</td><td><input type="text" placeholder="1–5"></td><td><input type="text" placeholder="Բացատրիր…"></td></tr>
+        </tbody>
+      </table>
+      <div class="warning">💡 Perplexity AI-ն ավելի հուսալի է ChatGPT-ից, <strong>բայց</strong> AI-ն կարող է <strong>ճիշտ հղումից սխալ բովանդակություն</strong> մեջբերել — ստուգիր միշտ։</div>
+    </div>
+  </div>
+
+  <!-- SLIDE 13: TASK 7 PROMPT CHALLENGE (editable) -->
+  <div class="slide slide-light" id="s33">
+    <div class="slide-inner slide-scroll">
+      <div class="label">Առաջադրանք 7</div>
+      <h2>Հրահանգ Challenge</h2>
+      <p style="margin-bottom:10px;"><strong>Թեմա։</strong> AI-ի ազդեցությունը ստեղծագործական գրելու ոլորտում</p>
+      <p style="margin-bottom:16px;">Ստեղծիր <strong>երկու հրահանգ</strong> — մեկը ուսանողի, մեկը դասախոսի համար։</p>
+      <div class="cards cards-2">
+        <div class="card">
+          <div class="card-label">🎓 Ուսանողի հրահանգ — Ռեֆերատ</div>
+          <ul class="checklist" style="margin-top:8px; margin-bottom:10px;">
+            <li>Ձևաչափ (բառաքանակ, ոճ)</li>
+            <li>Լսարան</li>
+            <li>Բովանդակային սահմաններ (ինչ ներառել/բացառել)</li>
+            <li>Կոնկրետ հարց, որին պատասխանի</li>
+          </ul>
+          <textarea class="հրահանգ-write" placeholder="Գրիր ուսանողի հրահանգ-ը այստեղ…"></textarea>
+        </div>
+        <div class="card">
+          <div class="card-label">📚 Դասախոսի հրահանգ — Syllabus</div>
+          <ul class="checklist" style="margin-top:8px; margin-bottom:10px;">
+            <li>Ուսանողների մակարդակ</li>
+            <li>Ուսուցման նպատակ</li>
+            <li>Ժամաքանակ/ձևաչափ</li>
+            <li>Կոնկրետ ակնկալիք</li>
+          </ul>
+          <textarea class="հրահանգ-write" placeholder="Գրիր դասախոսի հրահանգ-ը այստեղ…"></textarea>
+        </div>
+      </div>
+      <div class="warning" style="margin-top:16px;">⭐ <strong>Բոնուս։</strong> Ուղարկիր <strong>նույն հրահանգ-ը</strong> ChatGPT-ին, Claude-ին, Gemini-ին։ Ո՞ր պատասխանն է ավելի օգտակար։ Ինչու՞։</div>
+    </div>
+  </div>
+
+  <!-- SLIDE 14: SUMMARY TABLE -->
+  <div class="slide slide-light" id="s34">
+    <div class="slide-inner">
+      <div class="label">Ամփոփ աղյուսակ</div>
+      <h2>7 Առաջադրանք — Գնահատիր ինքդ</h2>
+      <p style="margin-bottom:16px; font-size:0.88rem;">Սեղմիր աստղերի վրա՝ յուրաքանչյուր առաջադրանքը գնահատելու համար։</p>
+      <div class="summary-row"><div class="summary-num">1</div><div class="summary-title">Սխալների գտնում</div><div class="summary-skill">Քննադատական մտածողություն</div><div class="summary-stars"><div class="star-rating" data-id="r1"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div></div></div>
+      <div class="summary-row"><div class="summary-num">2</div><div class="summary-title">Հրահանգ բարելավում</div><div class="summary-skill">Հրահանգ literacy</div><div class="summary-stars"><div class="star-rating" data-id="r2"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div></div></div>
+      <div class="summary-row"><div class="summary-num">3</div><div class="summary-title">Մա՞րդ, թե՞ AI</div><div class="summary-skill">Տեքստի վերլուծություն</div><div class="summary-stars"><div class="star-rating" data-id="r3"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div></div></div>
+      <div class="summary-row"><div class="summary-num">4</div><div class="summary-title">Hallucination hunt</div><div class="summary-skill">Ստուգում</div><div class="summary-stars"><div class="star-rating" data-id="r4"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div></div></div>
+      <div class="summary-row"><div class="summary-num">5</div><div class="summary-title">Գրագողություն</div><div class="summary-skill">Ակադեմիական ազնվություն</div><div class="summary-stars"><div class="star-rating" data-id="r5"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div></div></div>
+      <div class="summary-row"><div class="summary-num">6</div><div class="summary-title">Աղբյուրի հուսալիություն</div><div class="summary-skill">Տեղեկատվական գրագիտություն</div><div class="summary-stars"><div class="star-rating" data-id="r6"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div></div></div>
+      <div class="summary-row"><div class="summary-num">7</div><div class="summary-title">Հրահանգ Challenge</div><div class="summary-skill">Հրահանգ ստեղծում</div><div class="summary-stars"><div class="star-rating" data-id="r7"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div></div></div>
+    </div>
+  </div>
+
+  <!-- SLIDE 15: CLOSING -->
+  <div class="slide slide-dark" id="s35">
+    <div class="dot-grid">
+      <div class="dot on"></div><div class="dot on"></div><div class="dot on"></div>
+      <div class="dot"></div><div class="dot"></div>
+    </div>
+    <h1>ԱԲ-ն գործիք է,<br>ոչ փոխարինող։</h1>
+    <p style="margin-top:24px; font-size:1rem;">Լավագույն արդյունքն ստանում ես, երբ</p>
+    <div class="cards cards-3" style="margin-top:24px; max-width:640px;">
+      <div class="card" style="background:rgba(255,255,255,0.06); border-color:rgba(255,255,255,0.1); text-align:center;">
+        <p style="font-size:1.5rem; margin-bottom:6px;">🧠</p>
+        <p style="color:#fff; font-weight:700; font-size:0.9rem; margin:0;">Դու որոշում ես</p>
+      </div>
+      <div class="card" style="background:rgba(108,99,255,0.2); border-color:rgba(108,99,255,0.4); text-align:center;">
+        <p style="font-size:1.5rem; margin-bottom:6px;">🤖</p>
+        <p style="color:#fff; font-weight:700; font-size:0.9rem; margin:0;">AI-ն ձևավորում</p>
+      </div>
+      <div class="card" style="background:rgba(255,255,255,0.06); border-color:rgba(255,255,255,0.1); text-align:center;">
+        <p style="font-size:1.5rem; margin-bottom:6px;">✅</p>
+        <p style="color:#fff; font-weight:700; font-size:0.9rem; margin:0;">Դու ստուգում ես</p>
+      </div>
+    </div>
+    <p style="margin-top:36px; font-size:0.8rem; color:rgba(255,255,255,0.3);">Մոդուլ 4 — ԱԲ Կրթական Ուղեցույց · Խումբ 3</p>
+  </div>
+
+ </div>
+</div>
+
+<div id="hint">← → ստեղներով կամ կոճակներով</div>
+
+<div class="slide-controls">
+   <button class="btn-nav" id="btnPrev" onclick="navigate(-1)" disabled>← Նախորդը</button>
+   <span class="slide-counter" id="counter">1 / 35</span>
+   <button class="btn-nav" id="btnNext" onclick="navigate(1)">Հաջորդը →</button>
+</div>
+ 
+<script src="nav.js"></script>
+<script>
+let cur=0; const total=35;
+function navigate(dir){
+  document.getElementById('s'+(cur+1)).classList.remove('active');
+  cur=Math.max(0,Math.min(total-1,cur+dir));
+  document.getElementById('s'+(cur+1)).classList.add('active');
+  document.getElementById('counter').textContent=(cur+1)+' / '+total;
+  document.getElementById('btnPrev').disabled=cur===0;
+  document.getElementById('btnNext').disabled=cur===total-1;
+  document.getElementById('progressBar').style.width=((cur+1)/total*100)+'%';
+}
+
+// Գործնական բաժնի հին նավիգացիոն ֆունկցիաների համատեղելիություն
+function go(dir) { navigate(dir); }
+
+document.addEventListener('keydown',e=>{
+  const tag = document.activeElement.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  if(e.key==='ArrowRight'||e.key==='ArrowDown') navigate(1);
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp') navigate(-1);
+});
+
+function scnFb(btn,type){
+  const colors={green:'rgba(16,185,129,0.2)',red:'rgba(239,68,68,0.2)'};
+  btn.style.background=colors[type];
+}
+
+function toggleAnswer(btn) {
+  const box = btn.nextElementSibling;
+  box.classList.toggle('open');
+  btn.textContent = box.classList.contains('open') ? '🔼 Թաքցնել' : '✅ Ցույց տուր պատասխանները';
+}
+
+// Ինտերակտիվ աստղերի համակարգ
+document.querySelectorAll('.star-rating').forEach(widget => {
+  const stars = widget.querySelectorAll('span');
+  let currentRating = 0;
+
+  stars.forEach((star, i) => {
+    star.addEventListener('mouseover', () => highlight(i));
+    star.addEventListener('mouseout', () => highlight(currentRating - 1));
+    star.addEventListener('click', () => {
+      currentRating = i + 1;
+      highlight(currentRating - 1);
+    });
+  });
+
+  function highlight(upTo) {
+    stars.forEach((s, i) => s.classList.toggle('on', i <= upTo));
+  }
+});
+
+document.getElementById('progressBar').style.width=(1/total*100)+'%';
+</script>
+</body>
+</html>

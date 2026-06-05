@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ակադեմիական ազնվությունը ԱԲ-ի դարաշրջանում</title>
+<style>
+ :root {
+   --navy-dark: #030712;
+   --navy-mesh: #0b1528;
+   --purple-glow: #4f46e5;
+   --purple-hover: #6366f1;
+   --gold-neon: #f59e0b;
+   --emerald: #10b981;
+   --rose: #ef4444;
+   --glass: rgba(255, 255, 255, 0.04);
+   --glass-border: rgba(255, 255, 255, 0.08);
+   --glass-focus: rgba(255, 255, 255, 0.12);
+   --text-main: #f3f4f6;
+   --text-muted: #9ca3af;
+ }
+
+ * { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+ body {
+   font-family: 'Inter', system-ui, -apple-system, sans-serif;
+   background: radial-gradient(circle at 50% 50%, var(--navy-mesh) 0%, var(--navy-dark) 100%);
+   color: var(--text-main);
+   overflow: hidden;
+   height: 100vh;
+ }
+
+ /* NAVBAR (ՄԵՆՅՈՒԻ) ՈՒՂՂՎԱԾ ՈՃԵՐԸ */
+ #navbar {
+   position: fixed;
+   top: 0;
+   left: 0;
+   width: 100%;
+   height: 70px;
+   background: rgba(3, 7, 18, 0.4);
+   backdrop-filter: blur(20px);
+   -webkit-backdrop-filter: blur(20px);
+   border-bottom: 1px solid var(--glass-border);
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   padding: 0 50px;
+   z-index: 9999 !important; /* Մենյուն միշտ կլինի ամենավերևի շերտում */
+ }
+ .nav-brand {
+   display: flex;
+   align-items: center;
+   gap: 12px;
+   font-size: 1.15rem;
+   font-weight: 800;
+   color: #fff;
+   letter-spacing: -0.02em;
+ }
+ .nav-brand-icon {
+   background: linear-gradient(135deg, var(--purple-glow), #6c63ff);
+   color: #fff;
+   padding: 6px 12px;
+   border-radius: 8px;
+   font-size: 0.9rem;
+   font-weight: 900;
+ }
+ .nav-links {
+   display: flex;
+   list-style: none;
+   gap: 32px;
+ }
+ .nav-link {
+   color: var(--text-muted);
+   text-decoration: none;
+   font-size: 0.92rem;
+   font-weight: 600;
+   transition: color 0.25s ease;
+ }
+ .nav-link:hover, .nav-link.active {
+   color: #fff;
+ }
+ .nav-cta {
+   background: linear-gradient(135deg, #d4a017 0%, var(--gold-neon) 100%);
+   color: #000;
+   border: none;
+   padding: 10px 20px;
+   border-radius: 8px;
+   font-size: 0.88rem;
+   font-weight: 700;
+   cursor: pointer;
+   transition: transform 0.2s, box-shadow 0.2s;
+ }
+ .nav-cta:hover {
+   transform: translateY(-1px);
+   box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+ }
+ .nav-toggle {
+   display: none;
+   background: none;
+   border: none;
+   color: #fff;
+   font-size: 1.5rem;
+   cursor: pointer;
+ }
+
+ .progress-bar {
+   position: absolute;
+   top: 0;
+   left: 0;
+   height: 5px;
+   background: linear-gradient(90deg, var(--purple-glow), #ec4899, var(--gold-neon));
+   box-shadow: 0 2px 10px rgba(79, 70, 229, 0.5);
+   transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+   z-index: 10000;
+ }
+
+ .slide-container {
+   position: fixed;
+   inset: 0;
+   display: flex;
+   flex-direction: column;
+ }
+
+ .slide-viewport {
+   flex: 1;
+   position: relative;
+   overflow: hidden;
+   margin-top: 75px; /* Մեծացվել է, որպեսզի սլայդը չմտնի Navbar-ի տակ */
+ }
+
+ .slide {
+   position: absolute;
+   inset: 0;
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   justify-content: center;
+   padding: 40px 60px;
+   opacity: 0;
+   transform: scale(0.98);
+   transition: opacity 0.4s ease, transform 0.4s ease;
+   overflow-y: auto;
+   pointer-events: none;
+ }
+
+ .slide.active { 
+   opacity: 1; 
+   transform: scale(1);
+   pointer-events: all; 
+ }
+
+ .slide-inner { max-width: 1150px; width: 100%; }
+ 
+ .slide-dark { background: transparent; }
+ .slide-navy { background: transparent; }
+ .slide-divider { background: radial-gradient(circle at 50% 30%, rgba(79, 70, 229, 0.15), transparent 70%); }
+
+ .slide-title { 
+   font-size: 3rem; 
+   font-weight: 900; 
+   background: linear-gradient(135deg, #fff 40%, #a5b4fc);
+   -webkit-background-clip: text;
+   -webkit-text-fill-color: transparent;
+   margin-bottom: 20px; 
+   line-height: 1.15; 
+   letter-spacing: -0.03em;
+ }
+ 
+ .slide-subtitle { font-size: 1.25rem; color: var(--text-muted); max-width: 750px; margin-bottom: 30px; line-height: 1.6; }
+ .slide-heading { font-size: 1.95rem; font-weight: 800; color: #fff; margin-bottom: 20px; border-left: 5px solid var(--purple-glow); padding-left: 18px; letter-spacing: -0.01em; }
+ .slide-text { font-size: 1.1rem; color: #d1d5db; line-height: 1.65; margin-bottom: 25px; }
+ .slide-tag { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 3px; color: var(--gold-neon); font-weight: 700; margin-bottom: 12px; }
+
+ .grid-lists { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 20px; }
+ .bullet-item { 
+   background: var(--glass); 
+   border: 1px solid var(--glass-border); 
+   padding: 16px 20px; 
+   border-radius: 12px; 
+   font-size: 1rem; 
+   display: flex; 
+   align-items: center; 
+   gap: 12px; 
+   backdrop-filter: blur(12px);
+   transition: transform 0.2s, border-color 0.2s;
+ }
+ .bullet-item:hover { transform: translateY(-2px); border-color: rgba(255,255,255,0.15); }
+
+ .three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 25px; }
+ .info-card { 
+   background: rgba(15, 23, 42, 0.4); 
+   border: 1px solid var(--glass-border); 
+   border-radius: 20px; 
+   padding: 24px; 
+   backdrop-filter: blur(20px);
+   transition: all 0.3s ease; 
+ }
+ .info-card:hover { transform: translateY(-4px); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+ .info-card h4 { font-size: 1.2rem; margin-bottom: 12px; font-weight: 700; }
+ .info-card ul { list-style: none; padding: 0; }
+ .info-card ul li { font-size: 0.95rem; color: #cbd5e1; margin-bottom: 10px; padding-left: 16px; position: relative; }
+ .info-card ul li::before { content: "•"; position: absolute; left: 0; color: var(--gold-neon); font-weight: bold; }
+
+ .resource-grid {
+   display: grid;
+   grid-template-columns: repeat(4, 1fr);
+   gap: 20px;
+   margin-top: 20px;
+ }
+ .resource-card {
+   background: rgba(15, 23, 42, 0.4);
+   border: 1px solid var(--glass-border);
+   border-radius: 20px;
+   padding: 28px 24px;
+   backdrop-filter: blur(20px);
+   box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+   transition: all 0.3s ease;
+   display: flex;
+   flex-direction: column;
+   min-height: 480px;
+ }
+ .resource-card:hover {
+   transform: translateY(-5px);
+   border-color: rgba(255,255,255,0.15);
+   box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+ }
+ .card-icon-wrap {
+   width: 48px;
+   height: 48px;
+   border-radius: 12px;
+   background: var(--glass-focus);
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   font-size: 1.5rem;
+   margin-bottom: 20px;
+ }
+ .resource-card h3 {
+   font-size: 1.15rem;
+   font-weight: 800;
+   color: #fff;
+   line-height: 1.4;
+   margin-bottom: 16px;
+   padding-bottom: 12px;
+   border-bottom: 1px solid var(--glass-border);
+ }
+ .resource-list {
+   list-style: none;
+   padding: 0;
+   margin: 0;
+   display: flex;
+   flex-direction: column;
+   gap: 14px;
+ }
+ .resource-list li {
+   position: relative;
+   padding-left: 18px;
+   font-size: 0.95rem;
+   line-height: 1.5;
+ }
+ .resource-list li::before {
+   content: ">";
+   position: absolute;
+   left: 0;
+   color: var(--gold-neon);
+   font-weight: 700;
+   font-family: monospace;
+ }
+ .resource-list a {
+   color: #cbd5e1;
+   text-decoration: none;
+   transition: color 0.2s;
+ }
+ .resource-list a:hover {
+   color: #fff;
+   text-decoration: underline;
+ }
+
+ .scenario-accordion { background: var(--glass); border: 1px solid var(--glass-border); border-radius: 12px; margin-bottom: 10px; overflow: hidden; backdrop-filter: blur(10px); transition: border-color 0.2s; }
+ .scenario-accordion:hover { border-color: rgba(255,255,255,0.15); }
+ .scenario-header { padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; user-select: none; font-size: 0.95rem; font-weight: 500; text-align: left; }
+ .scenario-header strong { margin-right: 6px; }
+ .icon-plus { font-size: 1.2rem; color: var(--text-muted); transition: transform 0.2s; font-weight: bold; }
+ .scenario-accordion.open .icon-plus { transform: rotate(45deg); color: #fff; }
+ .scenario-body { display: none; padding: 14px 18px; background: rgba(0, 0, 0, 0.15); border-top: 1px solid var(--glass-border); font-size: 0.95rem; line-height: 1.6; border-left: 4px solid var(--purple-glow); text-align: left; }
+
+ .task-container { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 20px; }
+ .task-card { background: var(--glass); border: 1px solid var(--glass-border); padding: 24px; border-radius: 16px; backdrop-filter: blur(12px); display: flex; flex-direction: column; justify-content: space-between; text-align: left; }
+ .task-card h4 { margin-bottom: 12px; font-size: 1.2rem; display: flex; align-items: center; gap: 10px; color: #fff; }
+ .btn-reveal { background: var(--purple-glow); color: #fff; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-size: 0.95rem; font-weight: 600; margin-top: 15px; align-self: flex-start; transition: all 0.2s; }
+ .btn-reveal:hover { background: var(--purple-hover); transform: translateY(-1px); }
+ .reveal-content { display: none; margin-top: 15px; padding: 16px; background: rgba(0, 0, 0, 0.2); border-left: 4px solid var(--emerald); border-radius: 0 8px 8px 0; font-size: 0.95rem; color: #e5e7eb; line-height: 1.6; }
+
+ .quiz-opt-btn { 
+   width: 100%; 
+   text-align: left; 
+   padding: 16px 20px; 
+   background: var(--glass); 
+   border: 1px solid var(--glass-border); 
+   border-radius: 12px; 
+   color: #d1d5db; 
+   font-size: 1rem; 
+   font-family: inherit; 
+   cursor: pointer; 
+   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); 
+   margin-bottom: 12px; 
+   backdrop-filter: blur(10px);
+ }
+ .quiz-opt-btn:hover:not(:disabled) { background: var(--glass-focus); border-color: rgba(255,255,255,0.2); color: #fff; transform: translateX(4px); }
+ .quiz-opt-btn.correct { background: rgba(16, 185, 129, 0.15) !important; border-color: var(--emerald) !important; color: #34d399 !important; font-weight: 600; box-shadow: 0 0 15px rgba(16, 185, 129, 0.2); }
+ .quiz-opt-btn.incorrect { background: rgba(239, 68, 68, 0.15) !important; border-color: var(--rose) !important; color: #f87171 !important; }
+ .quiz-feedback-box { padding: 16px; border-radius: 12px; display: none; font-weight: 600; font-size: 1rem; margin-top: 15px; text-align: left; animation: fadeIn 0.3s ease; }
+ .quiz-feedback-box.show-ok { display: block; background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); color: #34d399; }
+ .quiz-feedback-box.show-no { display: block; background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); color: #f87171; }
+
+ .slide-controls { 
+   position: fixed; 
+   bottom: 0; 
+   left: 0; 
+   right: 0; 
+   height: 80px; 
+   background: rgba(3, 7, 18, 0.6); 
+   backdrop-filter: blur(20px); 
+   border-top: 1px solid var(--glass-border); 
+   display: flex; 
+   align-items: center; 
+   justify-content: space-between; 
+   padding: 0 50px; 
+   z-index: 100; 
+ }
+ .btn-nav { background: var(--glass); border: 1px solid var(--glass-border); color: #fff; padding: 12px 24px; border-radius: 10px; font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: all 0.2s; backdrop-filter: blur(10px); }
+ .btn-nav:hover:not(:disabled) { background: #fff; color: var(--navy-dark); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(255,255,255,0.15); }
+ .btn-nav:disabled { opacity: 0.25; cursor: not-allowed; transform: none; }
+ .slide-counter { font-size: 0.95rem; color: #6b7280; font-weight: 700; letter-spacing: 1px; }
+ 
+ .alert-box { background: rgba(245, 158, 11, 0.06); border: 1px solid rgba(245, 158, 11, 0.25); padding: 18px; border-radius: 12px; margin-top: 20px; font-size: 1rem; line-height: 1.6; color: #fde68a; text-align: left; box-shadow: 0 4px 20px rgba(0,0,0,0.15); }
+
+ @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+ @media(max-width: 960px) {
+   #navbar { padding: 0 20px; }
+   .nav-links, .nav-cta { display: none; }
+   .nav-toggle { display: block; }
+   .grid-lists, .three-col, .resource-grid, .task-container { grid-template-columns: 1fr; }
+   .slide { padding: 20px; }
+   .slide-title { font-size: 2.2rem; }
+   .slide-viewport { margin-top: 70px; }
+ }
+</style>
+</head>
+<body>
+
+<nav id="navbar">
+  <div class="nav-brand">
+    <div class="nav-brand-icon">ԱԲ</div>
+    ԱԲ Կրթություն
+  </div>
+
+  <ul class="nav-links" id="navMenu">
+    <li><a class="nav-link" href="index.html">Գլխավոր</a></li>
+    <li><a class="nav-link" href="about.html">Մեր մասին</a></li>
+    <li><a class="nav-link active" href="usumnakan.html">Ուսումնական</a></li>
+    <li><a class="nav-link" href="khagher.html">Խաղեր</a></li>
+    <li><a class="nav-link" href="kap.html">Կապ</a></li>
+  </ul>
+
+  <button class="nav-cta" onclick="location.href='usumnakan.html'">Սկսել ուսուցումը</button>
+  <button class="nav-toggle" id="navToggle" aria-label="menu">☰</button>
+</nav>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<div class="slide-container">
+  <div class="slide-viewport" id="sv">
+    
+    <div class="slide slide-dark active" id="s1">
+      <div class="slide-inner" style="text-align:center">
+        <div class="slide-tag">Ուսումնական Մոդուլ</div>
+        <h1 class="slide-title" style="font-size: 3.5rem;">Ակադեմիական ազնվությունը<br>ԱԲ-ի դարաշրջանում</h1>
+        <p class="slide-subtitle" style="margin:0 auto">Ինչպե՞ս պահպանել հետազոտական էթիկան, խուսափել թաքնված գրագողությունից և ճիշտ համագործակցել արհեստական բանականության հետ։</p>
+      </div>
+    </div>
+
+    <div class="slide slide-navy" id="s2">
+      <div class="slide-inner">
+        <div class="slide-tag">Սլայդ 2</div>
+        <h2 class="slide-heading">Ի՞նչ է ակադեմիական ազնվությունը</h2>
+        <p class="slide-text">Ակադեմիական ազնվությունը կրթական և գիտական գործունեության հիմնարար սկզբունքներից է։ Դա նշանակում է, որ ուսանողը, դասախոսը կամ հետազոտողը պետք է իր աշխատանքը ներկայացնի ազնիվ, թափանցիկ և պատասխանատու ձևով՝ հստակ տարբերակելով սեփական գաղափարները, այլ հեղինակների մտքերը և արտաքին գործիքների, այդ թվում՝ ԱԲ-ի օգնությամբ ստացված արդյունքները։</p>
+        <div class="grid-lists">
+          <div class="bullet-item">✨ Ներկայացնել սեփական աշխատանքը</div>
+          <div class="bullet-item">🔗 Ճիշտ և լիարժեք ձևով հղել աղբյուրները</div>
+          <div class="bullet-item">🛡️ Չյուրացնել այլոց գաղափարները, տեքստերը կամ տվյալները</div>
+          <div class="bullet-item">📊 Չկեղծել փաստերը և տվյալները</div>
+          <div class="bullet-item">🤖 Թափանցիկորեն նշել ԱԲ գործիքների օգտագործումը</div>
+          <div class="bullet-item">🎯 Պատասխանատվություն կրել ներկայացվող աշխատանքի բովանդակության համար</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide slide-navy" id="s3">
+      <div class="slide-inner">
+        <div class="slide-tag">Սլայդ 3</div>
+        <h2 class="slide-heading">ԱԲ-ն օգնական է, ոչ թե փոխարինող</h2>
+        <p class="slide-text">ԱԲ գործիքները կարող են աջակցել ուսմանը, հետազոտությանը և գրավոր աշխատանքի բարելավմանը, սակայն դրանք չպետք է փոխարինեն մարդու ստեղծարար մտածողությունը, վերլուծությունը և ակադեմիական պատասխանատվությունը։ ԱԲ գործիքը կարող է առաջարկել գաղափարներ, կառուցվածք, հարցադրումներ, լեզվական ձևակերպումներ կամ նախնական բացատրություններ, բայց վերջնական բովանդակության համար պատասխանատվությունը կրում է աշխատանքը ներկայացնող անձը։</p>
+        <div style="display:flex; flex-direction:column; gap:14px; margin-top:20px;">
+          <div class="bullet-item">1️⃣ Օգտագործել ԱԲ-ն որպես աջակցող գործիք</div>
+          <div class="bullet-item">2️⃣ Քննադատաբար ստուգել ստացված արդյունքները</div>
+          <div class="bullet-item">3️⃣ Անհրաժեշտության դեպքում բացահայտ նշել ԱԲ-ի օգտագործումը</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide slide-navy" id="s4">
+      <div class="slide-inner">
+        <div class="slide-tag">Սլայդ 4</div>
+        <h2 class="slide-heading">Թույլատրելի, ռիսկային և անթույլատրելի օգտագործում</h2>
+        <div class="three-col">
+          <div class="info-card" style="border-top: 4px solid var(--emerald);">
+            <h4 style="color:var(--emerald);">✅ Թույլատրելի</h4>
+            <p style="font-size:0.85rem; margin-bottom:12px; color:var(--text-muted);">Աջակցում է աշխատանքին, բայց չի փոխարինում սեփական վերլուծությունը.</p>
+            <ul>
+              <li>Թեմայի նախնական գաղափարներ</li>
+              <li>Տեքստի կառուցվածքի բարելավում</li>
+              <li>Լեզվական/ոճական սխալներ</li>
+              <li>Բարդ հասկացությունների պարզաբանում</li>
+              <li>Ինքնաստուգման հարցեր</li>
+            </ul>
+          </div>
+          <div class="info-card" style="border-top: 4px solid var(--gold-neon);">
+            <h4 style="color:var(--gold-neon);">⚠️ Ռիսկային</h4>
+            <p style="font-size:0.85rem; margin-bottom:12px; color:var(--text-muted);">Մասնակցում է բովանդակությանը. պետք է ստուգվի և հիշատակվի.</p>
+            <ul>
+              <li>Ամբողջական պարբերություններ</li>
+              <li>Գրականության նախնական ակնարկ</li>
+              <li>Տվյալների մեկնաբանություն</li>
+              <li>Աղբյուրների առաջարկում</li>
+              <li>Փաստարկների ձևակերպում</li>
+            </ul>
+          </div>
+          <div class="info-card" style="border-top: 4px solid var(--rose);">
+            <h4 style="color:var(--rose);">⛔ Անթույլատրելի</h4>
+            <p style="font-size:0.85rem; margin-bottom:12px; color:var(--text-muted);">Փոխարինում է հետազոտողի սեփական աշխատանքին.</p>
+            <ul>
+              <li>Ամբողջ աշխատանքը ԱԲ-ով</li>
+              <li>ԱԲ-ի օգտագործման քողարկում</li>
+              <li>Կեղծ/չստուգված աղբյուրներ</li>
+              <li>Օգտվել արգելված քննությանը</li>
+              <li>Բովանդակություն, որը չեք կարող բացատրել</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide slide-navy" id="s5">
+      <div class="slide-inner">
+        <div class="slide-tag">Սլայդ 5</div>
+        <h2 class="slide-heading">Ինչ է գրագողությունը ԱԲ-ի կիրառման համատեքստում</h2>
+        <p class="slide-text">Գրագողությունը այլոց աշխատանքի, գաղափարների, տեքստի, տվյալների կամ վերլուծության ներկայացումն է որպես սեփականը՝ առանց պատշաճ հղման կամ հիշատակման։ ԱԲ-ի կիրառման պայմաններում գրագողության խնդիրը դառնում է ավելի բարդ, քանի որ ԱԲ-ն ստեղծում է տեքստ, որը արտաքինից թվում է ինքնատիպ, սակայն կարող է հիմնված լինել տարբեր աղբյուրների վրա։</p>
+        <div class="grid-lists" style="font-size:0.95rem; list-style: none;">
+          <div style="color:#f87171;">• Ուրիշի տեքստը առանց հղման</div>
+          <div style="color:#f87171;">• Աղբյուրից վերցված գաղափարը որպես սեփական</div>
+          <div style="color:#f87171;">• Թարգմանված տեքստը որպես սեփական աշխատանք</div>
+          <div style="color:#f87171;">• ԱԲ-ի ստեղծած ամբողջական տեքստը որպես ինքնուրույն</div>
+          <div style="color:#f87171;">• ԱԲ-ի առաջարկած հղումները առանց ստուգման</div>
+          <div style="color:#f87171;">• Գոյություն չունեցող աղբյուրների հղումներ</div>
+        </div>
+        <div class="alert-box">
+          ⚠️ <strong>ԱԲ-ն կարող է հորինել հղումներ:</strong> Բոլոր աղբյուրները պարտադիր ստուգե՛ք Google Scholar, Crossref կամ DOI.org հարթակների միջոցով։
+        </div>
+      </div>
+    </div>
+
+    <div class="slide slide-navy" id="s6">
+      <div class="slide-inner">
+        <div class="slide-tag">Սլայդ 6</div>
+        <h2 class="slide-heading">Ինչպես նշել ԱԲ-ի օգտագործումը (Օրինակներ)</h2>
+        <div style="display:flex; flex-direction:column; gap:12px; font-size:0.95rem;">
+          <div style="background:var(--glass); padding:14px 18px; border-left:4px solid var(--purple-glow); border-radius:4px; backdrop-filter: blur(10px);">💬 «Այս աշխատանքի պատրաստման ընթացքում ChatGPT-ն օգտագործվել է միայն լեզվական խմբագրման և նախադասությունների շտկման նպատակով։ Բովանդակային վերլուծությունը, փաստարկները և եզրակացությունները հեղինակինն են։»</div>
+          <div style="background:var(--glass); padding:14px 18px; border-left:4px solid var(--purple-glow); border-radius:4px; backdrop-filter: blur(10px);">💬 «ԱԲ գործիքը օգտագործվել է թեմայի շուրջ նախնական գաղափարներ և կառուցվածքային առաջարկներ ստանալու նպատակով։ Վերջնական բովանդակությունը մշակվել, ստուգվել և վերաշարադրվել է հեղինակի կողմից։»</div>
+          <div style="background:var(--glass); padding:14px 18px; border-left:4px solid var(--purple-glow); border-radius:4px; backdrop-filter: blur(10px);">💬 «ԱԲ գործիքը օգտագործվել է հնարավոր աղբյուրների նախնական որոնման համար։ Բոլոր աղբյուրները հետագայում ստուգվել են հեղինակավոր հարթակներում և օգտագործվել են միայն ստուգումից հետո։»</div>
+          <div style="background:var(--glass); padding:14px 18px; border-left:4px solid var(--purple-glow); border-radius:4px; backdrop-filter: blur(10px);">💬 «ԱԲ գործիքը օգտագործվել է աշխատանքի կառուցվածքի և բաժինների տրամաբանական հաջորդականության վերաբերյալ առաջարկներ ստանալու համար։ Աշխատանքի վերջնական բովանդակությունը և վերլուծական մոտեցումը մշակվել են հեղինակի կողմից։»</div>
+        </div>
+        <div class="alert-box" style="background:rgba(239,68,68,0.03); border-color:rgba(239,68,68,0.25); color:#fca5a5;">
+          ❌ ԱԲ-ն չի կարող նշվել որպես համահեղինակ, քանի որ այն չի կրում ակադեմիական, իրավական կամ էթիկական պատասխանատվություն ներկայացվող բովանդակության համար։
+        </div>
+      </div>
+    </div>
+
+    <div class="slide slide-navy" id="s7">
+      <div class="slide-inner">
+        <div class="slide-tag">Սլայդ 7</div>
+        <h2 class="slide-heading">ԱԲ զգայապատրանքներ (hallucinations)</h2>
+        <p class="slide-text">ԱԲ զգայապատրանքը իրավիճակ է, երբ ԱԲ գործիքը ներկայացնում է սխալ, չստուգված կամ գոյություն չունեցող տեղեկություն՝ վստահ և համոզիչ ձևով։ Սա հատկապես վտանգավոր է ակադեմիական աշխատանքներում։</p>
+        <div class="grid-lists" style="margin-bottom:20px;">
+          <div class="bullet-item">🚫 Հնարել գոյություն չունեցող գրքեր, հոդվածներ կամ հեղինակներ</div>
+          <div class="bullet-item">🔗 Նշել սխալ DOI կամ հղում</div>
+          <div class="bullet-item">⚖️ Սխալ ներկայացնել օրենքի կամ փաստաթղթի բովանդակությունը</div>
+          <div class="bullet-item">📊 Բերել կեղծ վիճակագրական տվյալներ</div>
+          <div class="bullet-item">📝 Խեղաթյուրել հեղինակի հիմնական միտքը</div>
+          <div class="bullet-item">⏳ Ներկայացնել հնացած կամ ոչ ճշգրիտ տեղեկություն</div>
+        </div>
+        <p style="font-size:1.05rem; color:var(--gold-neon); font-weight:600; text-align: left;">🔬 Կանոն. ԱԲ-ից ստացված յուրաքանչյուր փաստ, թիվ և հղում պետք է ստուգել առաջնային աղբյուրում։ Վստահ հնչող ձևակերպումը դեռևս հավաստիության ապացույց չէ։</p>
+      </div>
+    </div>
+
+    <div class="slide slide-navy" id="s8">
+      <div class="slide-inner">
+        <div class="slide-tag">Սլայդ 8</div>
+        <h2 class="slide-heading">Պատասխանատու օգտագործման ստուգաթերթ</h2>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px; font-size:0.9rem;">
+          <div style="background:rgba(15, 23, 42, 0.3); border:1px solid var(--glass-border); padding:20px; border-radius:16px; backdrop-filter: blur(10px); text-align: left;">
+            <h4 style="color:var(--gold-neon); margin-bottom:12px; font-weight:700;">📋 ԱԲ-ն օգտագործելուց առաջ</h4>
+            <p>• Արդյո՞ք տվյալ առաջադրանքի համար ԱԲ-ի օգտագործումը թույլատրելի է։</p><br>
+            <p>• Արդյո՞ք դասախոսը կամ հաստատությունը ներկայացրել են ԱԲ-ի օգտագործման հստակ կանոններ։</p><br>
+            <p>• Արդյո՞ք ես ԱԲ-ին չեմ տրամադրում անձնական կամ չհրապարակված տվյալներ։</p><br>
+            <p>• Արդյո՞ք ես օգտագործում եմ ԱԲ-ն որպես օգնական, ոչ թե որպես աշխատանքի հեղինակ։</p><br>
+            <p>• Արդյո՞ք կարող եմ բացատրել այն աշխատանքի բովանդակությունը, որը ներկայացնելու եմ։</p>
+          </div>
+          <div style="background:rgba(15, 23, 42, 0.3); border:1px solid var(--glass-border); padding:20px; border-radius:16px; backdrop-filter: blur(10px); text-align: left;">
+            <h4 style="color:var(--emerald); margin-bottom:12px; font-weight:700;">🔎 ԱԲ-ն օգտագործելուց հետո</h4>
+            <p>• Արդյո՞ք բոլոր փաստերը ստուգված են։</p><br>
+            <p>• Արդյո՞ք բոլոր հղումները իրական և ճշգրիտ են։</p><br>
+            <p>• Արդյո՞ք տեքստը արտահայտում է իմ սեփական վերլուծությունը։</p><br>
+            <p>• Արդյո՞ք ես քննադատաբար վերանայել եմ ԱԲ-ի առաջարկած արդյունքը։</p><br>
+            <p>• Արդյո՞ք անհրաժեշտության դեպքում նշել եմ ԱԲ-ի օգտագործումը։</p><br>
+            <p>• Արդյո՞ք կարող եմ բանավոր բացատրել ներկայացվող աշխատանքի հիմնական փաստարկները։</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide slide-navy" id="s9">
+      <div class="slide-inner">
+        <div class="slide-tag">Սլայդ 9</div>
+        <h2 class="slide-heading">Գործնական իրավիճակներ</h2>
+        <div style="display:flex; flex-direction:column; gap:4px;">
+          
+          <div class="scenario-accordion" id="scen1">
+            <div class="scenario-header" onclick="toggleScenario('scen1')">
+              <span>👍 <strong>Իրավիճակ 1.</strong> Ուսանողը խնդրում է ԱԲ-ին բացատրել բարդ տեսությունը, հետո ինքն է գրում իր աշխատանքը և օգտագործում համապատասխան աղբյուրներ։</span>
+              <span class="icon-plus">+</span>
+            </div>
+            <div class="scenario-body">
+              👉 Սովորաբար թույլատրելի է։ ԱԲ-ն օգտագործվել է որպես ուսուցմանը աջակցող գործիք։
+            </div>
+          </div>
+
+          <div class="scenario-accordion" id="scen2">
+            <div class="scenario-header" onclick="toggleScenario('scen2')">
+              <span>👎 <strong>Իրավիճակ 2.</strong> Ուսանողը ԱԲ-ից ստանում է ամբողջական զեկույց և այն ներկայացնում է որպես սեփական աշխատանք։</span>
+              <span class="icon-plus">+</span>
+            </div>
+            <div class="scenario-body" style="border-left-color: var(--rose);">
+              👉 Անթույլատրելի է։ Սա ուղղակի ակադեմիական գրագողություն է։
+            </div>
+          </div>
+
+          <div class="scenario-accordion" id="scen3">
+            <div class="scenario-header" onclick="toggleScenario('scen3')">
+              <span>⚠️ <strong>Իրավիճակ 3.</strong> Ուսանողը ԱԲ-ից խնդրում է առաջարկել աղբյուրներ, սակայն չի ստուգում դրանք։</span>
+              <span class="icon-plus">+</span>
+            </div>
+            <div class="scenario-body" style="border-left-color: var(--gold-neon);">
+              👉 Խիստ ռիսկային է: ԱԲ-ն կարող է գեներացնել գոյություն չունեցող հղումներ:
+            </div>
+          </div>
+
+          <div class="scenario-accordion" id="scen4">
+            <div class="scenario-header" onclick="toggleScenario('scen4')">
+              <span>👍 <strong>Իրավիճակ 4.</strong> Հետազոտողը ԱԲ-ն օգտագործում է իր հոդվածի անգլերեն լեզվական խմբագրման համար և նշում է այդ մասին։</span>
+              <span class="icon-plus">+</span>
+            </div>
+            <div class="scenario-body" style="border-left-color: var(--emerald);">
+              👉 Թույլատրելի է և համարվում է լավագույն պրակտիկա թափանցիկության համար։
+            </div>
+          </div>
+
+          <div class="scenario-accordion" id="scen5">
+            <div class="scenario-header" onclick="toggleScenario('scen5')">
+              <span>👎 <strong>Իրավիճակ 5.</strong> Ուսանողը ԱԲ-ին տալիս է չհրապարակված հարցազրույցների ամբողջական տեքստեր՝ առանց մասնակիցների համաձայնության։</span>
+              <span class="icon-plus">+</span>
+            </div>
+            <div class="scenario-body" style="border-left-color: var(--rose);">
+              👉 Էթիկական խախտում է: Չի կարելի տրամադրել գաղտնի տվյալներ հանրային մոդելներին։
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <div class="slide slide-navy" id="s10">
+      <div class="slide-inner">
+        <div class="slide-tag">Սլայդ 10</div>
+        <h2 class="slide-heading">Փորձի՛ր ինքդ (Գործնական Առաջադրանքներ)</h2>
+        <div class="task-container">
+          
+          <div class="task-card">
+            <div>
+              <h4>🧠 Առաջադրանք 1. Քննադատական վերլուծություն</h4>
+              <p style="font-size: 0.95rem; color:#cbd5e1; line-height: 1.5; margin-bottom: 12px; background: rgba(0,0,0,0.15); padding: 12px; border-radius: 8px;">
+                «Վերջին հետազոտությունները ցույց են տալիս, որ ԱԲ-ի օգտագործումը միշտ բարձրացնում է ուսանողների ակադեմիական առաջադիմությունը և նվազեցնում գրագողության դեպքերը»։
+              </p>
+              <ul style="font-size: 0.85rem; color: var(--text-muted); list-style: none; padding-left: 4px;">
+                <li style="margin-bottom: 4px;">• Ո՞րն է այս պնդման հիմնական խնդիրը։</li>
+                <li style="margin-bottom: 4px;">• Արդյո՞ք այն չափազանց ընդհանրացված է։</li>
+                <li style="margin-bottom: 4px;">• Ի՞նչ աղբյուրներ պետք է ստուգել նման պնդում օգտագործելուց առաջ։</li>
+                <li style="margin-bottom: 4px;">• Ինչպե՞ս կարելի է այն դարձնել ավելի ակադեմիական և հավասարակշռված։</li>
+              </ul>
+            </div>
+            <div>
+              <button class="btn-reveal" onclick="toggleReveal('rev1')">Տեսնել պատասխանը</button>
+              <div class="reveal-content" id="rev1">
+                Այս պնդումը չափազանց ընդհանրացված է, քանի որ օգտագործում է «միշտ» ձևակերպումը և չի նշում կոնկրետ աղբյուրներ կամ պայմաններ։ Ավելի ճիշտ կլինի գրել, որ որոշ ուսումնասիրություններ ցույց են տալիս ԱԲ-ի հնարավոր դրական ազդեցությունը ուսուցման գործընթացում, սակայն այդ ազդեցությունը կախված է օգտագործման ձևից, ուսանողների պատրաստվածությունից, դասավանդման մեթոդներից և ակադեմիական կանոնների հստակությունից։
+              </div>
+            </div>
+          </div>
+
+          <div class="task-card">
+            <div>
+              <h4>✍️ Առաջադրանք 2. Լավ և վատ prompt</h4>
+              <div style="font-size: 0.9rem; line-height: 1.5; margin-bottom: 10px;">
+                <p style="color: #fc8181; margin-bottom: 6px;"><strong>👎 Վատ prompt</strong><br>«Գրիր հետազոտական աշխատանք ակադեմիական ազնվության մասին»։</p>
+                <p style="color: #68d391;"><strong>👍 Լավ prompt</strong><br>«Առաջարկիր 1500 բառանոց ակադեմիական աշխատանքի կառուցվածք “Ակադեմիական ազնվությունը ԱԲ-ի դարաշրջանում” թեմայով։ Մի գրիր ամբողջ աշխատանքը։ Ներկայացրու ներածության, երեք հիմնական բաժինների և եզրակացության առաջարկվող կառուցվածքը։ Յուրաքանչյուր բաժնի համար նշիր, թե ինչ հարցեր պետք է քննարկել և ինչ տեսակի աղբյուրներ պետք է ստուգել»։</p>
+              </div>
+            </div>
+            <div>
+              <button class="btn-reveal" onclick="toggleReveal('rev2')">Տեսնել բացատրությունը</button>
+              <div class="reveal-content" id="rev2">
+                Երկրորդ prompt-ը ավելի արդյունավետ և էթիկապես ընդունելի է, քանի որ ԱԲ-ից չի պահանջում գրել ամբողջ աշխատանքը ուսանողի փոխարեն։ Այն սահմանափակում է ԱԲ-ի դերը՝ դարձնելով այն կառուցվածքային և մեթոդական աջակցություն։
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <div class="slide slide-navy" id="s11">
+      <div class="slide-inner">
+        <div class="slide-tag">Սլայդ 11 · Գիտելիքների Ստուգում</div>
+        <h2 class="slide-heading" style="border-left-color: var(--purple-glow);" id="qTitle">Հարց 1 / 5</h2>
+        <p class="slide-text" id="qText" style="font-weight: 600; min-height: 50px; font-size:1.2rem; color:#fff;"></p>
+        <div id="qOptions" style="margin-top: 20px;"></div>
+        <div class="quiz-feedback-box" id="qFeedback"></div>
+        <div style="margin-top:20px; text-align:right;">
+          <button class="btn-nav" id="btnNextQuestion" onclick="nextQuestion()" style="background:var(--purple-glow); box-shadow: 0 4px 15px rgba(79,70,229,0.3);" disabled>Հաջորդ հարցը →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide slide-navy" id="s12">
+      <div class="slide-inner">
+        <div class="slide-tag">Սլայդ 12</div>
+        <h2 class="slide-heading">Օգտակար ռեսուրսներ</h2>
+        <div class="resource-grid">
+          
+          <div class="resource-card">
+            <div class="card-icon-wrap">🤖</div>
+            <h3>ԱԲ գործիքներ</h3>
+            <ul class="resource-list">
+              <li><a href="https://chatgpt.com" target="_blank">ChatGPT</a></li>
+              <li><a href="https://claude.ai" target="_blank">Claude</a></li>
+              <li><a href="https://gemini.google.com" target="_blank">Google Gemini</a></li>
+              <li><a href="https://www.perplexity.ai" target="_blank">Perplexity AI</a></li>
+              <li><a href="https://copilot.microsoft.com" target="_blank">Microsoft Copilot</a></li>
+            </ul>
+          </div>
+
+          <div class="resource-card">
+            <div class="card-icon-wrap">🔗</div>
+            <h3>Հղումների կառավարում</h3>
+            <ul class="resource-list">
+              <li><a href="https://www.zotero.org" target="_blank">Zotero</a></li>
+              <li><a href="https://www.mendeley.com" target="_blank">Mendeley</a></li>
+              <li><a href="https://scholar.google.com" target="_blank">Google Scholar</a></li>
+              <li><a href="https://www.crossref.org" target="_blank">Crossref</a></li>
+              <li><a href="https://www.doi.org" target="_blank">DOI.org</a></li>
+            </ul>
+          </div>
+
+          <div class="resource-card">
+            <div class="card-icon-wrap">🎓</div>
+            <h3>Ակադեմիական աջակցություն</h3>
+            <ul class="resource-list">
+              <li><a href="https://www.turnitin.com" target="_blank">Գրագողության ստուգման գործիքներ</a></li>
+              <li><a href="https://www.grammarly.com" target="_blank">Քերականության և ոճի ստուգման գործիքներ</a></li>
+              <li><a href="https://www.mybib.com" target="_blank">Հղումների ստուգման գործիքներ</a></li>
+              <li><a href="https://www.sciencedirect.com" target="_blank">Համալսարանական գրադարանների տվյալների շտեմարաններ</a></li>
+            </ul>
+          </div>
+
+          <div class="resource-card">
+            <div class="card-icon-wrap">📜</div>
+            <h3>Ուղեցույցներ և քաղաքականություններ</h3>
+            <ul class="resource-list">
+              <li><a href="https://apastyle.apa.org/blog/how-to-cite-chatgpt" target="_blank">Բուհերի ԱԲ օգտագործման քաղաքականություններ</a></li>
+              <li><a href="https://academicintegrity.org" target="_blank">Ակադեմիական ազնվության կանոնակարգեր</a></li>
+              <li><a href="https://www.unesco.org/en/artificial-intelligence/recommendation-ethics" target="_blank">UNESCO-ի ԱԲ էթիկայի և կրթության վերաբերյալ նյութեր</a></li>
+              <li><a href="https://www.ieee.org" target="_blank">Դասախոսի կողմից սահմանված կանոններ</a></li>
+            </ul>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <div class="slide slide-divider" id="s13">
+      <div class="slide-inner" style="text-align:center">
+        <div class="slide-tag">Ամփոփում</div>
+        <h1 class="slide-title">Եզրակացություն</h1>
+        <p class="slide-subtitle" style="margin:0 auto">ԱԲ-ն կարող է լինել արդյունավետ և օգտակար գործիք, եթե այն օգտագործվում է պատասխանատու և թափանցիկ ձևով։ Այն կարող է օգնել, բայց չի կարող մտածել, որոշել և պատասխանատվություն կրել ձեր փոխարեն։ Ակադեմիական ազնվության հիմնական սկզբունքը մնում է նույնը․ աշխատանքը պետք է արտահայտի հեղինակի իրական գիտելիքը։</p>
+      </div>
+    </div>
+
+    <div class="slide slide-dark" id="s14">
+      <div class="slide-inner" style="text-align:center">
+        <h1 class="slide-title" style="background: linear-gradient(135deg, var(--gold-neon), #fcd34d); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 30px;">Ավարտ</h1>
+        <div style="margin-bottom: 40px;" id="finalScoreText"></div>
+        <button class="btn-nav" onclick="restartAll()" style="background: var(--purple-glow); padding: 14px 28px;">🔄 Սկսել Սկզբից</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="slide-controls">
+  <button class="btn-nav" id="btnPrev" onclick="navigate(-1)" disabled>← Նախորդը</button>
+  <span class="slide-counter" id="counter">1 / 14</span>
+  <button class="btn-nav" id="btnNext" onclick="navigate(1)">Հաջորդը →</button>
+</div>
+
+<script>
+let cur = 0;
+const total = 14;
+
+const quizData = [
+  {
+    q: "Ուսանողը ԱԲ-ից խնդրում է բացատրել մի տեսություն, հետո ինքնուրույն գրում է իր վերլուծությունը։ Սա ակադեմիական խախտո՞ւմ է։",
+    opts: [
+      "Ա) Կախված է ամսագրի, բուհի կամ դասախոսի պահանջներից։ Թափանցիկության տեսանկյունից նշելը լավ պրակտիկա է։",
+      "Բ) Ոչ, եթե ԱԲ-ն օգտագործվել է միայն բացատրության և ուսուցման աջակցության նպատակով։",
+      "Գ) Ո\՛չ, ԱԲ-ի առաջարկած բոլոր աղբյուրները պետք է ստուգվեն։"
+    ],
+    correct: 1
+  },
+  {
+    q: "Ուսանողը ԱԲ-ի միջոցով ստեղծված ամբողջական էսսեն ներկայացնում է որպես սեփական աշխատանք։ Սա թույլատրելի՞ է։",
+    opts: [
+      "Ա) Ո\՛չ, ԱԲ-ի առաջարկած բոլոր աղբյուրները պետք է ստուգվեն։",
+      "Բ) Ոչ, սա ակադեմիական ազնվության խախտման ռիսկ ունի (համարվում է գրագողություն)։",
+      "Գ) Ո\՛չ, ԱԲ-ն չի կրում ակադեմիական, իրավական կամ էթիկական պատասխանատվություն։"
+    ],
+    correct: 1
+  },
+  {
+    q: "ԱԲ-ն առաջարկել է երեք աղբյուր։ Ուսանողը դրանք անմիջապես ներառել է գրականության ցանկում՝ առանց ստուգելու։ Սա ընդունելի՞ է։",
+    opts: [
+      "Ա) Ո\՛չ, ԱԲ-ի առաջարկած բոլոր աղբյուրները պետք է ստուգվեն։",
+      "Բ) Ոչ, եթե ԱԲ-ն օգտագործվել է միայն բացատրության և ուսուցման աջակցության նպատակով։",
+      "Գ) Ոչ, սա ակադեմիական ազնվության խախտման ռիսկ ունի։"
+    ],
+    correct: 0
+  },
+  {
+    q: "Հետազոտողը ԱԲ-ն օգտագործել է միայն անգլերեն նախադասությունները հստակեցնելու համար։ Պետք է արդյո՞ք նա նշի դա։",
+    opts: [
+      "Ա) Ոչ, սա ակադեմիական ազնվության խախտման ռիսկ ունի։",
+      "Բ) Ոչ, եթե ԱԲ-ն օգտագործվել է միայն բացատրության և ուսուցման աջակցության նպատակով։",
+      "Գ) Կախված է ամսագրի, բուհի կամ դասախոսի պահանջներից։ Թափանցիկության տեսանկյունից նշելը լավ պրակտիկա է։"
+    ],
+    correct: 2
+  },
+  {
+    q: "ԱԲ-ն կարո՞ղ է լինել գիտական հոդվածի համահեղինակ։",
+    opts: [
+      "Ա) Կախված է ամսագրի, բուհի կամ դասախոսի պահանջներից։ Թափանցիկության տեսանկյունից նշելը լավ պրակտիկա է։",
+      "Բ) Ո\՛չ, ԱԲ-ն չի կրում ակադեմիական, իրավական կամ էթիկական պատասխանատվություն։",
+      "Գ) Ոչ, սա ակադեմիական ազնվության խախտման ռիսկ ունի։"
+    ],
+    correct: 1
+  }
+];
+
+let currentQ = 0;
+let score = 0;
+let qAnswered = false;
+
+function navigate(dir) {
+ const allSlides = document.querySelectorAll('.slide');
+ allSlides[cur].classList.remove('active');
+ 
+ cur = Math.max(0, Math.min(total - 1, cur + dir));
+ 
+ allSlides[cur].classList.add('active');
+ 
+ document.getElementById('counter').textContent = (cur + 1) + ' / ' + total;
+ document.getElementById('btnPrev').disabled = cur === 0;
+ document.getElementById('btnNext').disabled = cur === total - 1;
+ document.getElementById('progressBar').style.width = ((cur + 1) / total * 100) + '%';
+ 
+ if (cur === total - 1) {
+   document.getElementById('finalScoreText').innerHTML = `
+     <span style="color:var(--emerald); font-weight:700; font-size:1.6rem; letter-spacing: -0.02em; display:block; margin-bottom:10px;">📊 Թեստի արդյունքը</span>
+     <span style="font-size:2.5rem; font-weight:900; color:#fff;">${score} / 5</span> 
+     <span style="color:var(--text-muted); font-size:1.2rem; display:block; margin-top:5px;">ճիշտ պատասխան</span>
+   `;
+ }
+}
+
+function toggleScenario(id) {
+ const wrapper = document.getElementById(id);
+ const body = wrapper.querySelector('.scenario-body');
+ 
+ if (wrapper.classList.contains('open')) {
+   wrapper.classList.remove('open');
+   body.style.display = 'none';
+ } else {
+   wrapper.classList.add('open');
+   body.style.display = 'block';
+ }
+}
+
+function toggleReveal(id) {
+ const el = document.getElementById(id);
+ el.style.display = (el.style.display === 'block') ? 'none' : 'block';
+}
+
+function loadQuestion() {
+ qAnswered = false;
+ document.getElementById('btnNextQuestion').disabled = true;
+ const qFeedback = document.getElementById('qFeedback');
+ qFeedback.className = "quiz-feedback-box";
+ qFeedback.style.display = "none";
+ 
+ const data = quizData[currentQ];
+ document.getElementById('qTitle').textContent = `Հարց ${currentQ + 1} / 5`;
+ document.getElementById('qText').textContent = data.q;
+ 
+ const optionsDiv = document.getElementById('qOptions');
+ optionsDiv.innerHTML = '';
+ 
+ data.opts.forEach((opt, idx) => {
+   const btn = document.createElement('button');
+   btn.className = 'quiz-opt-btn';
+   btn.textContent = opt;
+   btn.onclick = () => selectAnswer(btn, idx);
+   optionsDiv.appendChild(btn);
+ });
+}
+
+function selectAnswer(selectedBtn, idx) {
+ if (qAnswered) return;
+ qAnswered = true;
+ 
+ const data = quizData[currentQ];
+ const buttons = document.querySelectorAll('.quiz-opt-btn');
+ buttons.forEach(b => b.disabled = true);
+ 
+ const qFeedback = document.getElementById('qFeedback');
+ 
+ if (idx === data.correct) {
+   selectedBtn.classList.add('correct');
+   qFeedback.className = "quiz-feedback-box show-ok";
+   qFeedback.textContent = "✅ Ճիշտ պատասխան";
+   score++;
+ } else {
+   selectedBtn.classList.add('incorrect');
+   buttons[data.correct].classList.add('correct');
+   qFeedback.className = "quiz-feedback-box show-no";
+   qFeedback.textContent = "❌ Սխալ պատասխան";
+ }
+ 
+ document.getElementById('btnNextQuestion').disabled = false;
+}
+
+function updateProgressBar() {
+ document.getElementById('progressBar').style.width = ((cur + 1) / total * 100) + '%';
+}
+
+function nextQuestion() {
+ currentQ++;
+ if (currentQ < quizData.length) {
+   loadQuestion();
+ } else {
+   navigate(1);
+ }
+}
+
+function restartAll() {
+ score = 0;
+ currentQ = 0;
+ loadQuestion();
+ document.querySelectorAll('.reveal-content').forEach(el => el.style.display = 'none');
+ document.querySelectorAll('.scenario-accordion').forEach(el => {
+   el.classList.remove('open');
+   el.querySelector('.scenario-body').style.display = 'none';
+ });
+ navigate(-cur); 
+}
+
+document.addEventListener('keydown', e => {
+ if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+   if (cur !== 10) navigate(1); 
+ }
+ if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') navigate(-1);
+});
+
+window.onload = () => {
+ loadQuestion();
+ updateProgressBar();
+};
+</script>
+</body>
+</html>

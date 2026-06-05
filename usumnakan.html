@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ուսումնական — ԱԲ Կրթություն</title>
+<link rel="stylesheet" href="style.css">
+
+<style>
+.page-hero {
+  padding: 140px 0 60px;
+  background: radial-gradient(ellipse at 50% 40%, rgba(108,63,201,0.25) 0%, transparent 65%), var(--navy);
+  text-align: center;
+}
+
+.mod-cards-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 36px;
+  max-width: 1000px;
+  margin: 60px auto 100px;
+  padding: 0 40px;
+}
+
+.big-card {
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  overflow: hidden;
+  transition: transform 0.35s, box-shadow 0.35s, border-color 0.35s;
+}
+
+.big-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 24px 64px rgba(108,63,201,0.3);
+  border-color: var(--purple2);
+}
+
+.big-card svg {
+  width: 100%;
+  height: 220px;
+  display: block;
+}
+
+.card-body {
+  padding: 26px 24px 28px;
+}
+
+.card-body h3 {
+  font-size: 1.3rem;
+  font-weight: 800;
+  margin-bottom: 10px;
+  color: #fff;
+}
+
+.card-body p {
+  font-size: 0.88rem;
+  color: rgba(255,255,255,0.58);
+  line-height: 1.7;
+  margin-bottom: 20px;
+}
+
+@media(max-width:768px){
+  .mod-cards-row {
+    grid-template-columns:1fr;
+    padding: 0 20px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<nav id="navbar">
+  <div class="nav-brand">
+    <div class="nav-brand-icon">ԱԲ</div>
+    ԱԲ Կրթություն
+  </div>
+
+  <ul class="nav-links" id="navMenu">
+    <li><a class="nav-link" href="index.html">Գլխավոր</a></li>
+    <li><a class="nav-link" href="about.html">Մեր մասին</a></li>
+    <li><a class="nav-link active" href="usumnakan.html">Ուսումնական</a></li>
+    <li><a class="nav-link" href="khagher.html">Խաղեր</a></li>
+    <li><a class="nav-link" href="kap.html">Կապ</a></li>
+  </ul>
+
+  <button class="nav-cta" onclick="location.href='usumnakan.html'">Սկսել ուսուցումը</button>
+  <button class="nav-toggle" id="navToggle" aria-label="menu">☰</button>
+</nav>
+
+<section class="page-hero">
+  <div class="container fade-up">
+    <p class="section-tag" style="justify-content:center">Մոդուլներ</p>
+    <h1 class="page-title">Ուսումնական նյութեր</h1>
+    <p class="sec-sub" style="margin:0 auto; text-align:center">
+      Ընտրեք մոդուլ և սեղմելով սկսեք ուսուցումը։ Մոդուլները ներառում են ինտերակտիվ սլայդներ և գործնական առաջադրանքներ։
+    </p>
+  </div>
+</section>
+
+<div class="mod-cards-row">
+
+  <div class="big-card fade-up">
+    <svg viewBox="0 0 460 220" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#0f1b3d"/>
+          <stop offset="100%" stop-color="#1a3066"/>
+        </linearGradient>
+        <linearGradient id="shield1" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#6c3fc9"/>
+          <stop offset="100%" stop-color="#4a1f9a"/>
+        </linearGradient>
+      </defs>
+
+      <rect width="460" height="220" fill="url(#bg1)"/>
+
+      <rect x="30" y="130" width="22" height="70" rx="3" fill="#d4a017"/>
+      <rect x="55" y="115" width="22" height="85" rx="3" fill="#8b5cf6"/>
+      <rect x="80" y="125" width="22" height="75" rx="3" fill="#6c3fc9"/>
+      <rect x="105" y="120" width="22" height="80" rx="3" fill="#f2c552"/>
+
+      <path d="M230,30 L270,50 L270,100 Q270,130 230,145 Q190,130 190,100 L190,50 Z"
+            fill="url(#shield1)" stroke="rgba(212,160,23,0.6)" stroke-width="2"/>
+      <text x="230" y="97" text-anchor="middle" font-size="28" fill="#f2c552">✓</text>
+
+      <line x1="360" y1="130" x2="360" y2="175" stroke="#d4a017" stroke-width="3"/>
+      <line x1="330" y1="145" x2="390" y2="145" stroke="#f2c552" stroke-width="2"/>
+
+      <circle cx="160" cy="50" r="3" fill="#f2c552" opacity="0.6"/>
+      <circle cx="420" cy="40" r="2" fill="#c4b5fd" opacity="0.5"/>
+    </svg>
+
+    <div class="card-body">
+      <h3>Ակադեմիական ազնվություն</h3>
+      <p>
+        Իմացեք ակադեմիական ազնվության, գրագողության և ԱԲ-ի օգտագործման կանոնները կրթության մեջ։
+        Սլայդներ, checklist և ինտերակտիվ quiz։
+      </p>
+      <a href="academic.html" class="btn-gold">Սովորել →</a>
+    </div>
+  </div>
+
+  <div class="big-card fade-up">
+    <svg viewBox="0 0 460 220" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#1a0a3d"/>
+          <stop offset="100%" stop-color="#2d1069"/>
+        </linearGradient>
+        <radialGradient id="brain" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#c4b5fd"/>
+          <stop offset="100%" stop-color="#7c3aed"/>
+        </radialGradient>
+      </defs>
+
+      <rect width="460" height="220" fill="url(#bg2)"/>
+
+      <ellipse cx="240" cy="95" rx="55" ry="45" fill="url(#brain)" opacity="0.85"/>
+      <text x="240" y="100" text-anchor="middle" font-size="22" fill="white">🧠</text>
+
+      <circle cx="80" cy="60" r="10" fill="#8b5cf6"/>
+      <circle cx="140" cy="40" r="8" fill="#c4b5fd"/>
+
+      <rect x="310" y="40" width="120" height="45" rx="12" fill="#6c3fc9"/>
+      <rect x="310" y="100" width="100" height="38" rx="10" fill="#8b5cf6"/>
+    </svg>
+
+    <div class="card-body">
+      <h3>Հրահանգագիտություն</h3>
+      <p>
+        Սովորեք արդյունավետ հրահանգներ (prompts) կազմել արհեստական բանականության համար։
+        Տեսություն (8 տեխնիկա) և 7 գործնական առաջադրանքներ։
+      </p>
+      <a href="prompt.html" class="btn-gold">Սովորել →</a>
+    </div>
+  </div>
+
+  <div class="big-card fade-up">
+    <svg viewBox="0 0 460 220" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="bg3" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#0a1c2a"/>
+          <stop offset="100%" stop-color="#103554"/>
+        </linearGradient>
+        <linearGradient id="docGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="100%" stop-color="#e2e8f0"/>
+        </linearGradient>
+      </defs>
+
+      <rect width="460" height="220" fill="url(#bg3)"/>
+
+      <path d="M70,70 L130,70 M100,70 L100,150 M70,130 Q100,145 130,130" stroke="#1e293b" stroke-width="3" fill="none" opacity="0.4"/>
+
+      <rect x="185" y="40" width="90" height="120" rx="6" fill="url(#docGrad)" box-shadow="0 10px 20px rgba(0,0,0,0.3)"/>
+      <line x1="200" y1="65" x2="260" y2="65" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
+      <line x1="200" y1="85" x2="250" y2="85" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>
+      <line x1="200" y1="105" x2="255" y2="105" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>
+      <line x1="200" y1="125" x2="240" y2="125" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>
+
+      <circle cx="265" cy="145" r="18" fill="#10b981"/>
+      <path d="M258,145 L263,150 L273,139" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+
+      <path d="M340,60 L380,75 L380,115 Q380,140 340,155 Q300,140 300,115 L300,75 Z" fill="#d4a017" opacity="0.85"/>
+      <text x="340" y="117" text-anchor="middle" font-size="20" fill="#0a1c2a">⚖</text>
+
+      <polygon points="380,40 383,45 389,46 384,50 386,56 380,53 374,56 376,50 371,46 377,45" fill="#f2c552"/>
+      <circle cx="130" cy="45" r="2.5" fill="#38bdf8"/>
+    </svg>
+
+    <div class="card-body">
+      <h3>ԱԲ Էթիկա և Ուղեցույց</h3>
+      <p>
+        Ուսումնասիրե՛ք արհեստական բանականության պատասխանատու, անվտանգ և էթիկական կիրառման հիմնարար սկզբունքները։ Ներբեռնե՛ք պաշտոնական կրթական ուղեցույցը։
+      </p>
+      <a href="Էթիկա, Մերի.pdf" target="_blank" download="ԱԲ_Կիրառման_Կրթական_Ուղեցույց.pdf" class="btn-gold">Բացել Ուղեցույցը (PDF) →</a>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">ԱԲ Կրթություն · ԵՊՀ · 2026</div>
+
+    <div class="footer-links">
+      <a href="index.html">Գլխավոր</a>
+      <a href="about.html">Մեր մասին</a>
+      <a href="usumnakan.html">Ուսումնական</a>
+      <a href="khagher.html">Խաղեր</a>
+      <a href="kap.html">Կապ</a>
+    </div>
+  </div>
+
+  <div class="footer-copy">© 2026 ԵՊՀ · Խումբ 3 · ailiteracy3@tef.am</div>
+</footer>
+
+<script src="nav.js"></script>
+<script>
+window.addEventListener('scroll', () =>
+  document.getElementById('navbar').classList.toggle('scrolled', scrollY > 40)
+);
+
+const obs = new IntersectionObserver(entries =>
+  entries.forEach(e => {
+    if (e.isIntersecting) e.target.classList.add('in');
+  }),
+  { threshold: 0.1 }
+);
+
+document.querySelectorAll('.fade-up').forEach(e => obs.observe(e));
+</script>
+
+</body>
+</html>

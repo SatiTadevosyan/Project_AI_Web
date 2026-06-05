@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Կապվել — ԱԲ Կրթություն</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.page-hero{padding:140px 0 70px;background:radial-gradient(ellipse at 60% 30%,rgba(212,160,23,.18) 0%,transparent 55%),radial-gradient(ellipse at 10% 80%,rgba(108,63,201,.18) 0%,transparent 50%),var(--navy);text-align:center}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;padding:80px 0}
+.form-card{background:var(--glass);border:1px solid var(--border);border-radius:var(--radius);padding:36px 32px}
+.form-card h2{font-size:1.4rem;font-weight:800;margin-bottom:6px}
+.form-card p{font-size:.88rem;color:rgba(255,255,255,.55);margin-bottom:28px}
+.form-group{margin-bottom:18px}
+label{display:block;font-size:.78rem;font-weight:700;color:rgba(255,255,255,.6);letter-spacing:.06em;margin-bottom:7px}
+input,select,textarea{width:100%;padding:12px 16px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#fff;font-family:inherit;font-size:.9rem;outline:none;transition:border-color .2s}
+input:focus,select:focus,textarea:focus{border-color:var(--purple2)}
+select option{background:var(--navy2);color:#fff}
+textarea{resize:vertical;min-height:130px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.success-msg{display:none;padding:14px 18px;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.35);border-radius:10px;color:#6ee7b7;font-size:.88rem;margin-top:14px}
+.error-msg{display:none;padding:14px 18px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.35);border-radius:10px;color:#fca5a5;font-size:.88rem;margin-top:14px}
+.info-cards{display:flex;flex-direction:column;gap:16px}
+.info-card{display:flex;align-items:center;gap:18px;background:var(--glass);border:1px solid var(--border);border-radius:14px;padding:20px 22px;transition:all .25s}
+.info-card:hover{border-color:rgba(212,160,23,.35);background:rgba(212,160,23,.06)}
+.info-icon{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0}
+.info-label{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:3px}
+.info-val{font-size:.92rem;font-weight:600}
+.map-band{background:rgba(108,63,201,.07);border-top:1px solid rgba(108,63,201,.15);border-bottom:1px solid rgba(108,63,201,.15);padding:60px 0;text-align:center}
+@media(max-width:900px){.contact-grid{grid-template-columns:1fr;gap:32px;padding:50px 0}.form-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<nav id="navbar">
+  <div class="nav-brand">
+    <div class="nav-brand-icon">ԱԲ</div>
+    ԱԲ Կրթություն
+  </div>
+  <ul class="nav-links" id="navMenu">
+    <li><a class="nav-link" href="index.html">Գլխավոր</a></li>
+    <li><a class="nav-link" href="about.html">Մեր մասին</a></li>
+    <li><a class="nav-link" href="usumnakan.html">Ուսումնական</a></li>
+    <li><a class="nav-link" href="khagher.html">Խաղեր</a></li>
+    <li><a class="nav-link active" href="kap.html">Կապ</a></li>
+  </ul>
+  <button class="nav-cta" onclick="location.href='usumnakan.html'">Սկսել սովորել</button>
+  <button class="nav-toggle" id="navToggle" aria-label="Բացել ընտրացանկը">☰</button>
+</nav>
+
+<section class="page-hero">
+  <div class="container fade-up">
+    <div class="section-tag" style="justify-content:center">Կապ մեզ հետ</div>
+    <h1 class="page-title">Կապվել մեզ հետ</h1>
+    <p class="sec-sub" style="margin:0 auto">Հարցերի, համագործակցության կամ առաջարկների դեպքում կարող եք գրել մեզ։</p>
+  </div>
+</section>
+
+<div class="container">
+  <div class="contact-grid">
+
+    <div class="form-card fade-up">
+      <h2>Ուղարկել հաղորդագրություն</h2>
+      <p>Լրացրեք ձևը, և մենք կկապվենք ձեզ հետ հնարավորինս շուտ։</p>
+      <form action="https://formsubmit.co/sati.tadevosyan@ysu.am" method="POST">
+        <input type="hidden" name="_subject" value="Նոր հաղորդագրություն ԱԲ Կրթություն կայքից">
+        <input type="hidden" name="_template" value="table">
+        <input type="hidden" name="_captcha" value="false">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Անուն</label>
+            <input name="firstName" type="text" placeholder="Ձեր անունը" required>
+          </div>
+          <div class="form-group">
+            <label>Ազգանուն</label>
+            <input name="lastName" type="text" placeholder="Ձեր ազգանունը" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Էլ. փոստ</label>
+          <input name="email" type="email" placeholder="dzer@email.am" required>
+        </div>
+        <div class="form-group">
+          <label>Դեր</label>
+          <select name="role" required>
+            <option value="">Ընտրել դեր</option>
+            <option>Ուսանող</option>
+            <option>Դասախոս</option>
+            <option>Հետազոտող</option>
+            <option>Այլ</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Հաղորդագրություն</label>
+          <textarea name="message" placeholder="Գրեք ձեր հաղորդագրությունը կամ հարցը..." required></textarea>
+        </div>
+        <button type="submit" class="btn-gold" style="width:100%;justify-content:center">Ուղարկել →</button>
+      </form>
+    </div>
+
+    <div class="fade-up">
+      <div class="section-tag" style="margin-bottom:24px">Կապի տվյալներ</div>
+      <h2 class="sec-title" style="margin-bottom:28px">Մեր մասին</h2>
+      <div class="info-cards">
+        <div class="info-card">
+          <div class="info-icon" style="background:linear-gradient(135deg,#6c3fc9,#8b5cf6)">📧</div>
+          <div>
+            <div class="info-label">Էլ. փոստ</div>
+            <div class="info-val">sati.tadevosyan@ysu.am </div>
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="info-icon" style="background:linear-gradient(135deg,#d4a017,#f2c552)">🎓</div>
+          <div>
+            <div class="info-label">Համալսարան</div>
+            <div class="info-val">ԵՊՀ — Երևանի պետական համալսարան</div>
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="info-icon" style="background:linear-gradient(135deg,#10b981,#6ee7b7)">📚</div>
+          <div>
+            <div class="info-label">Ծրագիր</div>
+            <div class="info-val">ԱԲ կրթության մեջ · 2025-2026</div>
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="info-icon" style="background:linear-gradient(135deg,#ec4899,#f43f5e)">👥</div>
+          <div>
+            <div class="info-label">Թիմ</div>
+            <div class="info-val">Խումբ 3</div>
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="info-icon" style="background:linear-gradient(135deg,#3b82f6,#6366f1)">🌐</div>
+          <div>
+            <div class="info-label">Հաղորդակցություն</div>
+            <div class="info-val">sati.tadevosyan@ysu.am </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="map-band">
+  <div class="container fade-up">
+    <div class="section-tag" style="justify-content:center;margin-bottom:16px">ԵՊՀ</div>
+    <h2 class="sec-title">Երևանի պետական համալսարան</h2>
+    <p class="sec-sub" style="margin:12px auto 0">Ալեք Մանուկյան 1, Երևան, Հայաստան</p>
+    <div style="margin-top:28px;background:rgba(108,63,201,.1);border:1px solid rgba(108,63,201,.2);border-radius:16px;padding:40px;display:inline-block">
+      <div style="font-size:3rem">🏛️</div>
+      <p style="font-size:.88rem;color:rgba(255,255,255,.5);margin-top:8px">Երևանի պետական համալսարան</p>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">ԱԲ Կրթություն · ԵՊՀ · 2026</div>
+    <div class="footer-links">
+      <a href="index.html">Գլխավոր</a>
+      <a href="about.html">Մեր մասին</a>
+      <a href="usumnakan.html">Ուսումնական</a>
+      <a href="khagher.html">Խաղեր</a>
+      <a href="kap.html">Կապ</a>
+    </div>
+  </div>
+  <div class="footer-copy">© 2026 ԵՊՀ · Խումբ 3 · sati.tadevosyan@ysu.am </div>
+</footer>
+
+<script src="nav.js"></script>
+<script>
+window.addEventListener('scroll',()=>{document.getElementById('navbar').classList.toggle('scrolled',scrollY>40)});
+const obs=new IntersectionObserver(els=>els.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')}),{threshold:.12});
+document.querySelectorAll('.fade-up').forEach(e=>obs.observe(e));
+</script>
+</body>
+</html>

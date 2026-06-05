@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Խաղեր — ԱԲ Կրթություն</title>
+<link rel="stylesheet" href="style.css">
+<style>
+/* ԳԼԽԱՎՈՐ ՈՃԵՐ ԵՎ ԱՆԻՄԱՑԻԱՆԵՐ */
+.page-hero { 
+  padding: 140px 0 60px; 
+  background: radial-gradient(ellipse at 50% 30%, rgba(108,63,201,0.2) 0%, transparent 60%), var(--navy); 
+  text-align: center; 
+}
+.games-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+  max-width: 1100px;
+  margin: 40px auto 100px;
+  padding: 0 20px;
+}
+
+/* FOCUS MODE */
+.game-block {
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 30px;
+  cursor: pointer;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s, border-color 0.4s;
+  position: relative;
+  overflow: hidden;
+}
+.game-block:hover:not(.active-focus) {
+  transform: translateY(-6px);
+  border-color: var(--purple2);
+  box-shadow: 0 20px 40px rgba(108,63,201,0.15);
+}
+.game-block .play-overlay {
+  position: absolute; inset: 0; background: rgba(10, 15, 30, 0.7);
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; transition: opacity 0.3s; pointer-events: none;
+  font-weight: 700; color: var(--gold2); font-size: 1.1rem; gap: 8px;
+}
+.game-block:hover:not(.active-focus) .play-overlay { opacity: 1; }
+
+.game-block h2 { font-size: 1.4rem; font-weight: 800; margin-bottom: 8px; color: #fff; display: flex; align-items: center; gap: 10px; }
+.game-block .subtitle { font-size: 0.88rem; color: rgba(255,255,255,0.5); margin-bottom: 20px; }
+.game-content-holder { display: none; margin-top: 20px; }
+
+.game-block.active-focus {
+  position: fixed;
+  top: 5%; left: 5%; right: 5%; bottom: 5%;
+  z-index: 1000;
+  cursor: default;
+  background: linear-gradient(135deg, #0e1426 0%, #161f38 100%);
+  border-color: var(--purple2);
+  box-shadow: 0 30px 90px rgba(0,0,0,0.8);
+  animation: zoomIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  display: flex; flex-direction: column; padding: 40px;
+  overflow-y: auto;
+}
+.game-block.active-focus .play-overlay { display: none !important; }
+.game-block.active-focus .game-content-holder { display: block; }
+
+/* ԿՈՃԱԿՆԵՐԻ ՈՃԵՐԸ */
+.btn-submit {
+  background: linear-gradient(135deg, #d4a017 0%, #f59e0b 100%) !important;
+  color: #000 !important;
+  border: none !important;
+  padding: 12px 28px !important;
+  font-size: 0.95rem !important;
+  font-weight: 800 !important;
+  border-radius: 10px !important;
+  cursor: pointer !important;
+  transition: all 0.25s ease !important;
+  box-shadow: 0 4px 15px rgba(212, 160, 23, 0.3) !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.btn-submit:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 6px 20px rgba(212, 160, 23, 0.5) !important;
+  filter: brightness(1.1);
+}
+.btn-secondary {
+  background: linear-gradient(135deg, #6c3fc9 0%, #8b5cf6 100%) !important;
+  color: #fff !important;
+  border: none !important;
+  padding: 12px 24px !important;
+  font-size: 0.9rem !important;
+  font-weight: 700 !important;
+  border-radius: 10px !important;
+  cursor: pointer !important;
+  transition: all 0.25s ease !important;
+  box-shadow: 0 4px 15px rgba(108, 63, 201, 0.3) !important;
+}
+.btn-secondary:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 6px 20px rgba(108, 63, 201, 0.5) !important;
+}
+
+.close-game-btn {
+  display: none; position: absolute; top: 25px; right: 25px;
+  background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+  color: #fff; border-radius: 50%; width: 40px; height: 40px;
+  align-items: center; justify-content: center; cursor: pointer; font-weight: 700;
+  transition: background 0.2s; z-index: 1010;
+}
+.game-block.active-focus .close-game-btn { display: flex; }
+.close-game-btn:hover { background: rgba(239,68,68,0.2); border-color: #ef4444; }
+
+#blurBg {
+  position: fixed; inset: 0; background: rgba(5, 7, 15, 0.85);
+  backdrop-filter: blur(10px); z-index: 990; display: none;
+  animation: fadeIn 0.3s ease;
+}
+
+/* QUIZ SYSTEM */
+.quiz-progress-bar { height: 4px; background: rgba(255,255,255,0.1); border-radius: 2px; margin-bottom: 20px; overflow: hidden; }
+.quiz-progress-fill { height: 100%; width: 0%; background: var(--purple); transition: width 0.3s; }
+.quiz-q-block { display: none; }
+.quiz-q-block.active-q { display: block; animation: slideStep 0.4s ease; }
+.quiz-q-text { font-size: 1.1rem; font-weight: 700; margin-bottom: 16px; color: #fff; text-align: left; }
+.quiz-opts { display: flex; flex-direction: column; gap: 10px; }
+.q-opt {
+  padding: 12px 18px; border-radius: 12px; cursor: pointer; font-size: 0.9rem; text-align: left;
+  border: 1px solid var(--border); background: rgba(255,255,255,0.03); color: rgba(255,255,255,0.8);
+  transition: all 0.2s;
+}
+.q-opt:hover:not(.locked) { border-color: var(--purple2); background: rgba(108,63,201,0.15); transform: translateX(4px); }
+.q-opt.correct { background: rgba(16,185,129,0.2) !important; border-color: #10b981 !important; color: #fff !important; }
+.q-opt.wrong { background: rgba(239,68,68,0.2) !important; border-color: #ef4444 !important; color: #fff !important; }
+.q-opt.locked { pointer-events: none; }
+
+/* FLASHCARDS */
+.flashcard-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 10px; }
+.flashcard { height: 150px; perspective: 1000px; cursor: pointer; }
+.flashcard-inner { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+.flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+.flashcard-front, .flashcard-back { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; text-align: center; }
+.flashcard-front { background: linear-gradient(135deg, rgba(108,63,201,0.25), rgba(139,92,246,0.1)); border: 1px solid rgba(108,63,201,0.3); color: #fff; font-weight: 700; font-size: 0.95rem; }
+.flashcard-back { background: linear-gradient(135deg, rgba(212,160,23,0.15), rgba(242,197,82,0.05)); border: 1px solid rgba(212,160,23,0.3); color: rgba(255,255,255,0.85); transform: rotateY(180deg); font-size: 0.85rem; line-height: 1.5; }
+.fc-hint { font-size: 0.7rem; color: rgba(255,255,255,0.3); margin-top: 6px; }
+
+/* SCENARIOS */
+.scenario-card { background: rgba(255,255,255,0.02); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 16px; transition: border-color 0.3s; }
+.scn-text { font-size: 0.93rem; color: rgba(255,255,255,0.85); margin-bottom: 14px; line-height: 1.6; text-align: left; }
+.scn-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+.scn-btn { padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 0.83rem; font-weight: 700; border: 1px solid var(--border); background: rgba(255,255,255,0.03); color: #fff; transition: all 0.2s; }
+.scn-fb { display: none; margin-top: 14px; padding: 12px 16px; border-radius: 10px; font-size: 0.88rem; line-height: 1.6; text-align: left; animation: popIn 0.3s ease; }
+.scn-good { background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.3); color: #10b981; }
+.scn-bad { background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.3); color: #ef4444; }
+.scn-mid { background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.3); color: #f59e0b; }
+
+/* CLASSIFICATION */
+.dd-container { display: flex; flex-direction: column; gap: 20px; }
+.dd-items { display: flex; flex-wrap: wrap; gap: 10px; background: rgba(255,255,255,0.02); padding: 16px; border-radius: 12px; border: 1px dashed var(--border); min-height: 70px; }
+.dd-item { padding: 10px 14px; border-radius: 8px; cursor: grab; font-size: 0.85rem; font-weight: 600; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15); color: #fff; transition: transform 0.2s, opacity 0.2s; user-select: none; }
+.dd-item.dragging { opacity: 0.3; }
+.dd-cols { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+.dd-col { min-height: 180px; border-radius: 14px; border: 2px dashed rgba(255,255,255,0.12); padding: 14px; transition: all 0.2s; background: rgba(10, 15, 30, 0.2); display: flex; flex-direction: column; gap: 8px; }
+.dd-col.over { background: rgba(108,63,201,0.08); border-color: var(--purple2); }
+.dd-col-title { font-size: 0.85rem; font-weight: 800; margin-bottom: 4px; text-align: center; }
+.dd-col.green-col { border-color: rgba(16,185,129,0.25); } .dd-col.green-col .dd-col-title { color: #10b981; }
+.dd-col.orange-col { border-color: rgba(245,158,11,0.25); } .dd-col.orange-col .dd-col-title { color: #f59e0b; }
+.dd-col.red-col { border-color: rgba(239,68,68,0.25); } .dd-col.red-col .dd-col-title { color: #ef4444; }
+.dropped-item { font-size: 0.82rem; padding: 8px 10px; border-radius: 6px; cursor: grab; animation: popIn 0.25s ease; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #fff; font-weight: 600; text-align: left; }
+.dropped-item.wrong-placed { border-color: #ef4444 !important; background: rgba(239,68,68,0.15) !important; color: #ef4444 !important; }
+.dropped-item.correct-placed { border-color: #10b981 !important; background: rgba(16,185,129,0.15) !important; color: #10b981 !important; }
+
+/* NEW GAMES STYLES */
+.doctor-box, .hunter-box { background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 14px; padding: 25px; text-align: left; }
+.doctor-prompt-card { background: rgba(239,68,68,0.08); border-left: 4px solid #ef4444; padding: 14px; border-radius: 0 10px 10px 0; font-family: monospace; font-size: 0.95rem; color: #fecaca; margin-bottom: 16px; }
+.hunter-statement-card { background: rgba(108,63,201,0.15); border: 1px solid var(--purple2); padding: 24px; border-radius: 12px; text-align: center; font-size: 1.1rem; font-weight: 700; color: #fff; margin-bottom: 20px; min-height: 80px; display: flex; align-items: center; justify-content: center; }
+.score-display-box { display: none; padding: 20px; border-radius: 12px; text-align: center; font-weight: 800; font-size: 1.1rem; margin-top: 15px; animation: popIn 0.3s ease; }
+
+/* ANIMATIONS KEYFRAMES */
+@keyframes zoomIn { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideStep { from { opacity: 0; transform: translateX(15px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes popIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+@media(max-width:960px){
+  .games-grid { grid-template-columns: 1fr; }
+  .flashcard-grid { grid-template-columns: 1fr 1fr; }
+  .dd-cols { grid-template-columns: 1fr; }
+  .game-block.active-focus { top: 2%; left: 2%; right: 2%; bottom: 2%; padding: 20px; }
+}
+</style>
+</head>
+<body>
+
+<div id="blurBg" onclick="closeActiveGame()"></div>
+
+<nav id="navbar">
+  <div class="nav-brand">
+    <div class="nav-brand-icon">ԱԲ</div>
+    ԱԲ Կրթություն
+  </div>
+  <ul class="nav-links" id="navMenu">
+    <li><a class="nav-link" href="index.html">Գլխավոր</a></li>
+    <li><a class="nav-link" href="about.html">Մեր մասին</a></li>
+    <li><a class="nav-link" href="usumnakan.html">Ուսումնական</a></li>
+    <li><a class="nav-link active" href="khagher.html">Խաղեր</a></li>
+    <li><a class="nav-link" href="kap.html">Կապ</a></li>
+  </ul>
+  <button class="nav-cta" onclick="location.href='usumnakan.html'">Սկսել սովորել</button>
+  <button class="nav-toggle" id="navToggle" aria-label="Բացել ընտրացանկը">☰</button>
+</nav>
+
+<section class="page-hero">
+  <div class="container fade-up">
+    <p class="section-tag" style="justify-content:center">Ինտերակտիվ</p>
+    <h1 class="page-title">Ինտերակտիվ խաղեր</h1>
+    <p class="sec-sub" style="margin:0 auto; text-align:center">Ընտրեք ստորև ներկայացված խաղերից որևէ մեկը՝ այն լիաէկրան պատուհանով բացելու և գիտելիքները ստուգելու համար։</p>
+  </div>
+</section>
+
+<section class="games-sec">
+<div class="games-grid">
+
+  <!-- GAME 1: QUIZ -->
+  <div class="game-block fade-up" id="game1" onclick="openGame(this)">
+    <button class="close-game-btn" onclick="event.stopPropagation(); closeActiveGame()">✕</button>
+    <div class="play-overlay">🎮 Սեղմիր խաղալու համար</div>
+    <h2>🧪 <span>Ինտերակտիվ վիկտորինա</span></h2>
+    <p class="subtitle">10 դինամիկ հարց ակադեմիական ազնվության և ԱԲ-ի գրագետ կիրառման վերաբերյալ։</p>
+    
+    <div class="game-content-holder" onclick="event.stopPropagation()">
+      <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="qProgress"></div></div>
+      <div class="quiz-wrap" id="quizContainer">
+        
+        <div class="quiz-q-block active-q" data-q="1">
+          <div class="quiz-q-text">1. Ի՞նչ է «հալյուցինացիան» ԱԲ-ի համատեքստում։</div>
+          <div class="quiz-opts">
+            <button class="q-opt" onclick="qAns(this,false)">ԱԲ-ի սովորական փորձարկում</button>
+            <button class="q-opt" onclick="qAns(this,true)">ԱԲ-ի ստեղծած սխալ կամ չհաստատված տեղեկություն, որը իրական աղբյուրներում չի հանդիպում</button>
+            <button class="q-opt" onclick="qAns(this,false)">ԱԲ-ի դասակարգման եղանակ</button>
+          </div>
+        </div>
+
+        <div class="quiz-q-block" data-q="2">
+          <div class="quiz-q-text">2. Ի՞նչ է նշանակում SIFT մեթոդը։</div>
+          <div class="quiz-opts">
+            <button class="q-opt" onclick="qAns(this,false)">Հետազոտական հարց կազմելու մեթոդ</button>
+            <button class="q-opt" onclick="qAns(this,true)">Stop, Investigate, Find, Trace՝ աղբյուրի հուսալիությունը գնահատելու մեթոդ</button>
+            <button class="q-opt" onclick="qAns(this,false)">ԱԲ հրահանգ գրելու ձևաչափ</button>
+          </div>
+        </div>
+
+        <div class="quiz-q-block" data-q="3">
+          <div class="quiz-q-text">3. Zero-shot տեխնիկայի դեպքում սովորողը ի՞նչ է անում։</div>
+          <div class="quiz-opts">
+            <button class="q-opt" onclick="qAns(this,false)">Հրահանգի մեջ օրինակներ է տալիս</button>
+            <button class="q-opt" onclick="qAns(this,true)">Տալիս է միայն առաջադրանքը՝ առանց օրինակների</button>
+            <button class="q-opt" onclick="qAns(this,false)">Նախապես կազմում է համակարգային հրահանգ</button>
+          </div>
+        </div>
+
+        <div class="quiz-q-block" data-q="4">
+          <div class="quiz-q-text">4. Ի՞նչ է գրագողությունը։</div>
+          <div class="quiz-opts">
+            <button class="q-opt" onclick="qAns(this,false)">ԱԲ գործիքների օգտագործումը</button>
+            <button class="q-opt" onclick="qAns(this,true)">Ուրիշի աշխատանքը, տեքստը կամ գաղափարը որպես սեփական ներկայացնելը՝ առանց պատշաճ հղման</button>
+            <button class="q-opt" onclick="qAns(this,false)">Աղբյուրները ճիշտ նշելը</button>
+          </div>
+        </div>
+
+        <div class="quiz-q-block" data-q="5">
+          <div class="quiz-q-text">5. Ի՞նչ է CLEAR ստուգաթերթը։</div>
+          <div class="quiz-opts">
+            <button class="q-opt" onclick="qAns(this,false)">Գրագողության հինգ տեսակների ցանկ</button>
+            <button class="q-opt" onclick="qAns(this,true)">Context, Length, Examples, Audience, Role՝ արդյունավետ հրահանգ կազմելու համակարգ</button>
+            <button class="q-opt" onclick="qAns(this,false)">Ակադեմիական հինգ կանոնների ցանկ</button>
+          </div>
+        </div>
+
+        <div class="quiz-q-block" data-q="6">
+          <div class="quiz-q-text">6. ԱԲ-ի առաջարկած աղբյուրները պետք է ստուգել՝</div>
+          <div class="quiz-opts">
+            <button class="q-opt" onclick="qAns(this,false)">միայն եթե ԱԲ-ն հատուկ զգուշացրել է</button>
+            <button class="q-opt" onclick="qAns(this,true)">միշտ, քանի որ դրանք կարող են լինել սխալ կամ ստեղծված</button>
+            <button class="q-opt" onclick="qAns(this,false)">միայն գիտական ամսագրերի դեպքում</button>
+          </div>
+        </div>
+
+        <div class="quiz-q-block" data-q="7">
+          <div class="quiz-q-text">7. Chain of Thought տեխնիկայի դեպքում ԱԲ-ին խնդրում ենք՝</div>
+          <div class="quiz-opts">
+            <button class="q-opt" onclick="qAns(this,false)">պատասխանել հնարավորինս կարճ</button>
+            <button class="q-opt" onclick="qAns(this,true)">մտածել և բացատրել քայլ առ քայլ</button>
+            <button class="q-opt" onclick="qAns(this,false)">ստանձնել միայն մեկ դեր</button>
+          </div>
+        </div>
+
+        <div class="quiz-q-block" data-q="8">
+          <div class="quiz-q-text">8. Որոշում կայացնելու ժամանակ ԱԲ-ն կարելի է օգտագործել՝</div>
+          <div class="quiz-opts">
+            <button class="q-opt" onclick="qAns(this,false)">որպես միակ և վերջնական որոշող գործիք</button>
+            <button class="q-opt" onclick="qAns(this,true)">որպես օժանդակ գործիք, իսկ վերջնական որոշումը թողնել մարդուն</button>
+            <button class="q-opt" onclick="qAns(this,false)">միայն գիտական խնդիրների համար</button>
+          </div>
+        </div>
+
+        <div class="quiz-q-block" data-q="9">
+          <div class="quiz-q-text">9. Few-shot տեխնիկայի դեպքում ԱԲ-ին՝</div>
+          <div class="quiz-opts">
+            <button class="q-opt" onclick="qAns(this,false)">տրվում է միայն առաջադրանքը</button>
+            <button class="q-opt" onclick="qAns(this,true)">տրվում են առաջադրանքը և մեկ կամ մի քանի օրինակներ</button>
+            <button class="q-opt" onclick="qAns(this,false)">նախապես սահմանվում է միայն դեր</button>
+          </div>
+        </div>
+
+        <div class="quiz-q-block" data-q="10">
+          <div class="quiz-q-text">10. Ակադեմիական ազնվությունը ԱԲ-ի դարաշրջանում նշանակում է՝</div>
+          <div class="quiz-opts">
+            <button class="q-opt" onclick="qAns(this,false)">ընդհանրապես չօգտագործել ԱԲ</button>
+            <button class="q-opt" onclick="qAns(this,true)">ԱԲ-ն օգտագործել թույլատրելի սահմաններում և դրա կիրառումը նշել թափանցիկ կերպով</button>
+            <button class="q-opt" onclick="qAns(this,false)">ամբողջ աշխատանքը գրել ԱԲ-ի միջոցով</button>
+          </div>
+        </div>
+
+        <div id="quizScore" class="score-display-box"></div>
+        <div style="text-align: center; margin-top: 15px;">
+          <button id="quizRetryBtn" onclick="resetQuiz()" class="btn-submit">🔄 Խաղալ կրկին</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME 2: FLASHCARDS -->
+  <div class="game-block fade-up" id="game2" onclick="openGame(this)">
+    <button class="close-game-btn" onclick="event.stopPropagation(); closeActiveGame()">✕</button>
+    <div class="play-overlay">🎮 Սեղմիր խաղալու համար</div>
+    <h2>🃏 <span>Հիշողության քարտեր</span></h2>
+    <p class="subtitle">Սեղմիր քարտերի վրա՝ դրանք շրջելու և հասկացությունների բացատրությունները տեսնելու համար։</p>
+    
+    <div class="game-content-holder" onclick="event.stopPropagation()">
+      <div class="flashcard-grid">
+        <div class="flashcard" onclick="this.classList.toggle('flipped')">
+          <div class="flashcard-inner">
+            <div class="flashcard-front">Հալյուցինացիա<span class="fc-hint">սեղմիր շրջելու համար</span></div>
+            <div class="flashcard-back">ԱԲ-ի ստեղծած սխալ, չհաստատված կամ գոյություն չունեցող տեղեկություն, որը պետք է ստուգել վստահելի աղբյուրներով։</div>
+          </div>
+        </div>
+        <div class="flashcard" onclick="this.classList.toggle('flipped')">
+          <div class="flashcard-inner">
+            <div class="flashcard-front">Գրագողություն<span class="fc-hint">սեղմիր շրջելու համար</span></div>
+            <div class="flashcard-back">Ուրիշի տեքստը, գաղափարը կամ աշխատանքը որպես սեփական ներկայացնելն է՝ առանց աղբյուրը պատշաճ նշելու։</div>
+          </div>
+        </div>
+        <div class="flashcard" onclick="this.classList.toggle('flipped')">
+          <div class="flashcard-inner">
+            <div class="flashcard-front">Zero-shot<span class="fc-hint">սեղմիր շրջելու համար</span></div>
+            <div class="flashcard-back">Հրահանգավորման ձև է, երբ ԱԲ-ին տրվում է միայն առաջադրանքը՝ առանց նախապես ներկայացված օրինակների։</div>
+          </div>
+        </div>
+        <div class="flashcard" onclick="this.classList.toggle('flipped')">
+          <div class="flashcard-inner">
+            <div class="flashcard-front">Chain of Thought<span class="fc-hint">սեղմիր շրջելու համար</span></div>
+            <div class="flashcard-back">Տեխնիկա է, որի դեպքում ԱԲ-ից խնդրում ենք բացատրել լուծման ընթացքը քայլ առ քայլ։</div>
+          </div>
+        </div>
+        <div class="flashcard" onclick="this.classList.toggle('flipped')">
+          <div class="flashcard-inner">
+            <div class="flashcard-front">SIFT<span class="fc-hint">սեղմիր շրջելու համար</span></div>
+            <div class="flashcard-back">Stop · Investigate · Find · Trace՝ աղբյուրի հուսալիությունն ու ծագումը գնահատելու չորս քայլից բաղկացած մեթոդ։</div>
+          </div>
+        </div>
+        <div class="flashcard" onclick="this.classList.toggle('flipped')">
+          <div class="flashcard-inner">
+            <div class="flashcard-front">CLEAR<span class="fc-hint">սեղմիր շրջելու համար</span></div>
+            <div class="flashcard-back">Context · Length · Examples · Audience · Role՝ հստակ և նպատակային ԱԲ հրահանգներ կազմելու համակարգ։</div>
+          </div>
+        </div>
+        <div class="flashcard" onclick="this.classList.toggle('flipped')">
+          <div class="flashcard-inner">
+            <div class="flashcard-front">Role Prompting<span class="fc-hint">սեղմիր շրջելու համար</span></div>
+            <div class="flashcard-back">Հրահանգավորման ձև է, երբ ԱԲ-ին տրվում է որոշակի դեր, օրինակ՝ «դասախոս», «խմբագիր» կամ «հետազոտող»։</div>
+          </div>
+        </div>
+        <div class="flashcard" onclick="this.classList.toggle('flipped')">
+          <div class="flashcard-inner">
+            <div class="flashcard-front">Ակադեմիական ազնվություն<span class="fc-hint">սեղմիր շրջելու համար</span></div>
+            <div class="flashcard-back">Կրթական միջավայրում ազնիվ, թափանցիկ և պատասխանատու աշխատելու սկզբունքների ամբողջություն։</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME 3: SCENARIOS -->
+  <div class="game-block fade-up" id="game3" onclick="openGame(this)">
+    <button class="close-game-btn" onclick="event.stopPropagation(); closeActiveGame()">✕</button>
+    <div class="play-overlay">🎮 Սեղմիր խաղալու համար</div>
+    <h2>🎭 <span>Իրավիճակային առաջադրանքներ</span></h2>
+    <p class="subtitle">Վերլուծիր իրական կրթական սցենարները և կայացրու ճիշտ էթիկական որոշումներ։</p>
+    
+    <div class="game-content-holder" onclick="event.stopPropagation()">
+      <div class="scenario-card" id="scn1">
+        <div class="scn-text">Ուսանողը ԱԲ-ն օգտագործում է աշխատանքի նախնական կառուցվածք կազմելու համար, ապա ամբողջ բովանդակությունը ներկայացնում է որպես սեփական աշխատանք՝ չնշելով ԱԲ-ի կիրառման մասին։</div>
+        <div class="scn-btns">
+          <button class="scn-btn btn-secondary" onclick="scnAnswer(1,this,'bad')">⛔ Անընդունելի է</button>
+          <button class="scn-btn btn-secondary" onclick="scnAnswer(1,this,'good')">✅ Ընդունելի է</button>
+          <button class="scn-btn btn-secondary" onclick="scnAnswer(1,this,'mid')">⚠️ Կախված է</button>
+        </div>
+        <div class="scn-fb scn-bad" id="fb1">⛔ Անընդունելի է։ ԱԲ-ի կիրառումը չնշելը խախտում է ակադեմիական ազնվության և թափանցիկության սկզբունքները։</div>
+      </div>
+
+      <div class="scenario-card" id="scn2">
+        <div class="scn-text">Դասախոսը ԱԲ-ն օգտագործում է դասի նախնական պլան կազմելու համար, այնուհետև ավելացնում է իր մեթոդները, օրինակները և ուսանողների կարիքներին համապատասխան փոփոխությունները։</div>
+        <div class="scn-btns">
+          <button class="scn-btn btn-secondary" onclick="scnAnswer(2,this,'good')">✅ Ընդունելի է</button>
+          <button class="scn-btn btn-secondary" onclick="scnAnswer(2,this,'bad')">⛔ Անընդունելի է</button>
+          <button class="scn-btn btn-secondary" onclick="scnAnswer(2,this,'mid')">⚠️ Կախված է</button>
+        </div>
+        <div class="scn-fb scn-good" id="fb2">✅ Ընդունելի է։ ԱԲ-ն այստեղ օգտագործվում է որպես օժանդակ գործիք, իսկ մասնագիտական որոշումները և բովանդակության վերջնական ձևավորումը կատարում է դասախոսը։</div>
+      </div>
+
+      <div class="scenario-card" id="scn3">
+        <div class="scn-text">Ուսանողը ԱԲ-ի առաջարկած աղբյուրները անմիջապես ներառում է իր աշխատանքում, սակայն դրանք չի ստուգում գրադարանային կամ գիտական տվյալների շտեմարաններում։</div>
+        <div class="scn-btns">
+          <button class="scn-btn btn-secondary" onclick="scnAnswer(3,this,'bad')">⛔ Անընդունելի է</button>
+          <button class="scn-btn btn-secondary" onclick="scnAnswer(3,this,'good')">✅ Ընդունելի է</button>
+          <button class="scn-btn btn-secondary" onclick="scnAnswer(3,this,'mid')">⚠️ Կախված է</button>
+        </div>
+        <div class="scn-fb scn-bad" id="fb3">⛔ Անընդունելի է։ ԱԲ-ի առաջարկած աղբյուրները միշտ պետք է ստուգել, քանի որ դրանք կարող են լինել սխալ, ոչ ամբողջական կամ նույնիսկ գոյություն չունեցող։</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME 4: CLASSIFICATION -->
+  <div class="game-block fade-up" id="game4" onclick="openGame(this)">
+    <button class="close-game-btn" onclick="event.stopPropagation(); closeActiveGame()">✕</button>
+    <div class="play-overlay">🎮 Սեղմիր խաղալու համար</div>
+    <h2>🗂️ <span>Դասակարգում</span></h2>
+    <p class="subtitle">Տեղափոխիր գործողությունները համապատասխան սյունակներ՝ ըստ էթիկական նորմերի։</p>
+    
+    <div class="game-content-holder" onclick="event.stopPropagation()">
+      <div class="dd-container">
+        <div class="dd-items" id="ddItems">
+          <div class="dd-item" draggable="true" id="dd1" data-cat="green" ondragstart="dstart(event)">ԱԲ-ն օգտագործել թեման բացատրելու համար</div>
+          <div class="dd-item" draggable="true" id="dd2" data-cat="red" ondragstart="dstart(event)">ԱԲ-ի գրած տեքստը ներկայացնել որպես սեփական աշխատանք</div>
+          <div class="dd-item" draggable="true" id="dd3" data-cat="orange" ondragstart="dstart(event)">ԱԲ-ի առաջարկած աղբյուրները չստուգել</div>
+          <div class="dd-item" draggable="true" id="dd4" data-cat="green" ondragstart="dstart(event)">Խնդրել ԱԲ-ին օգնել նախնական պլան կազմելու հարցում</div>
+          <div class="dd-item" draggable="true" id="dd5" data-cat="red" ondragstart="dstart(event)">Ամբողջ աշխատանքը գրել տալ ԱԲ-ին</div>
+          <div class="dd-item" draggable="true" id="dd6" data-cat="green" ondragstart="dstart(event)">Թափանցիկ նշել ԱԲ-ի կիրառումը</div>
+          <div class="dd-item" draggable="true" id="dd7" data-cat="orange" ondragstart="dstart(event)">ԱԲ-ի տեքստը խմբագրել, բայց չնշել դրա կիրառումը</div>
+          <div class="dd-item" draggable="true" id="dd8" data-cat="red" ondragstart="dstart(event)">Չստուգել և անտեսել ԱԲ-ի հնարավոր սխալները</div>
+        </div>
+        
+        <div class="dd-cols">
+          <div class="dd-col green-col" id="col-green" ondragover="event.preventDefault(); this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="ddrop(event,'green')">
+            <div class="dd-col-title">✅ Ընդունելի է</div>
+          </div>
+          <div class="dd-col orange-col" id="col-orange" ondragover="event.preventDefault(); this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="ddrop(event,'orange')">
+            <div class="dd-col-title">⚠️ Ռիսկային է</div>
+          </div>
+          <div class="dd-col red-col" id="col-red" ondragover="event.preventDefault(); this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="ddrop(event,'red')">
+            <div class="dd-col-title">⛔ Անընդունելի է</div>
+          </div>
+        </div>
+        
+        <div style="display: flex; gap: 15px; justify-content: center; margin-top: 15px;">
+          <button onclick="checkDD()" class="btn-submit">Ստուգել դասակարգումը</button>
+          <button onclick="resetDD()" class="btn-secondary">🔄 Զրոյացնել խաղը</button>
+        </div>
+        <div id="ddResult" style="text-align:center; font-size:1rem; font-weight:700;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COOL GAME 5: PROMPT DOCTOR -->
+  <div class="game-block fade-up" id="game5" onclick="openGame(this)">
+    <button class="close-game-btn" onclick="event.stopPropagation(); closeActiveGame()">✕</button>
+    <div class="play-overlay">🎮 Սեղմիր խաղալու համար</div>
+    <h2>🩺 <span>Prompt Խմբագիր</span></h2>
+    <p class="subtitle">Բացահայտիր CLEAR համակարգի բացակայող տարրերը և բարելավիր թույլ հրահանգները։</p>
+    
+    <div class="game-content-holder" onclick="event.stopPropagation()">
+      <div class="doctor-box" id="doctorMainBox">
+        <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="doctorProgress" style="width: 20%;"></div></div>
+        <p style="font-weight: 700; color: #fff; margin-bottom: 8px;">📋 Ընթացիկ թույլ հրահանգը.</p>
+        <div class="doctor-prompt-card" id="docPromptCard">«Գրիր ռեֆերատ Մատենադարանի մասին»</div>
+        
+        <p style="font-weight: 700; color: var(--gold2); margin-bottom: 12px;">🔍 Ո՞ր կարևոր տարրն է պակասում CLEAR ստուգաթերթից.</p>
+        <div class="quiz-opts" id="doctorOpts">
+          <button class="q-opt" onclick="checkDoctorAns(this, 'Role')">Role (Դեր) — Սահմանված չէ, թե ում անունից պետք է գրի ԱԲ-ն</button>
+          <button class="q-opt" onclick="checkDoctorAns(this, 'Context')">Context (Համատեքստ) — Տրված չէ պատմական կոնկրետ ժամանակաշրջանը</button>
+          <button class="q-opt" onclick="checkDoctorAns(this, 'Audience')">Audience (Լսարան) — Պարզ չէ, թե ում համար է նախատեսված ռեֆերատը</button>
+        </div>
+        <div id="doctorFeedback" style="margin-top: 15px; font-weight: 700; font-size: 0.95rem; text-align: center;"></div>
+        <div style="text-align: center; margin-top: 15px;">
+          <button id="doctorNextBtn" onclick="nextDoctorTask()" class="btn-submit" style="display: none;">Հաջորդ հրահանգը ➡️</button>
+        </div>
+      </div>
+      <div id="doctorScoreBox" class="score-display-box"></div>
+      <div style="text-align: center; margin-top: 15px;">
+        <button id="doctorResetBtn" onclick="resetDoctorGame()" class="btn-submit" style="display: none; margin: 0 auto;">🔄 Խաղալ կրկին</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- COOL GAME 6: FACT HUNTER -->
+  <div class="game-block fade-up" id="game6" onclick="openGame(this)">
+    <button class="close-game-btn" onclick="event.stopPropagation(); closeActiveGame()">✕</button>
+    <div class="play-overlay">🎮 Սեղմիր խաղալու համար</div>
+    <h2>🚀 <span>Հալյուցինացիա Որսորդ</span></h2>
+    <p class="subtitle">ԱԲ-ն ստեղծել է տեքստեր: Արագ որոշիր՝ դա իրական փաստ է, թե հորինված հալյուցինացիա։</p>
+    
+    <div class="game-content-holder" onclick="event.stopPropagation()">
+      <div class="hunter-box" id="hunterMainBox">
+        <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="hunterProgress" style="width: 25%;"></div></div>
+        <p style="font-weight: 700; color: #fff; margin-bottom: 10px;">🧐 Ստուգիր պնդումը.</p>
+        <div class="hunter-statement-card" id="hunterCard">ԵՊՀ-ն հիմնադրվել է 1919 թվականին և հանդիսանում է Հայաստանի մայր բուհը։</div>
+        
+        <div id="hunterActionBtns" style="display: flex; gap: 20px; justify-content: center;">
+          <button class="btn-submit" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important; box-shadow: 0 4px 15px rgba(16,185,129,0.3) !important;" onclick="hunterVote(true)">✅ Իրական Փաստ</button>
+          <button class="btn-submit" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important; box-shadow: 0 4px 15px rgba(239,68,68,0.3) !important; color: #fff !important;" onclick="hunterVote(false)">❌ Հալյուցինացիա</button>
+        </div>
+        <div id="hunterFeedback" style="margin-top: 20px; font-weight: 700; text-align: center; font-size: 1rem;"></div>
+        <div style="text-align: center; margin-top: 15px;">
+          <button id="hunterNextBtn" onclick="nextHunterTask()" class="btn-submit" style="display: none; margin: 0 auto;">Հաջորդ պնդումը ➡️</button>
+        </div>
+      </div>
+      <div id="hunterScoreBox" class="score-display-box"></div>
+      <div style="text-align: center; margin-top: 15px;">
+        <button id="hunterResetBtn" onclick="resetHunter()" class="btn-submit" style="display: none; margin: 0 auto;">🔄 Խաղալ կրկին</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+</section>
+
+<footer>
+  <div class="footer-inner" style="display: flex; justify-content: space-between; align-items: center; max-width: 1100px; margin: 0 auto; padding: 0 40px;">
+    <div class="footer-brand">ԱԲ Կրթություն · ԵՊՀ · 2026</div>
+    <div class="footer-links" style="display: flex; gap: 20px;">
+      <a href="index.html" style="color: rgba(255,255,255,0.5); text-decoration: none; font-size: 0.85rem;">Գլխավոր</a>
+      <a href="about.html" style="color: rgba(255,255,255,0.5); text-decoration: none; font-size: 0.85rem;">Մեր մասին</a>
+      <a href="usumnakan.html" style="color: rgba(255,255,255,0.5); text-decoration: none; font-size: 0.85rem;">Ուսումնական</a>
+      <a href="khagher.html" style="color: #fff; text-decoration: none; font-size: 0.85rem;">Խաղեր</a>
+      <a href="kap.html" style="color: rgba(255,255,255,0.5); text-decoration: none; font-size: 0.85rem;">Կապ</a>
+    </div>
+  </div>
+  <div class="footer-copy" style="text-align: center; margin-top: 20px; font-size: 0.78rem; color: rgba(255,255,255,0.3); border-top: 1px solid rgba(255,255,255,0.05); padding-top: 15px;">
+    © 2026 ԵՊՀ · Խումբ 3 · ailiteracy3@tef.am
+  </div>
+</footer>
+
+<script src="nav.js"></script>
+<script>
+window.addEventListener('scroll',()=>document.getElementById('navbar').classList.toggle('scrolled',scrollY>40));
+const obs=new IntersectionObserver(els=>els.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in');}),{threshold:0.08});
+document.querySelectorAll('.fade-up').forEach(e=>obs.observe(e));
+
+// FOCUS MODE FUNCTIONS
+let activeGameBlock = null;
+
+function openGame(block) {
+  if (block.classList.contains('active-focus')) return;
+  closeActiveGame();
+  activeGameBlock = block;
+  block.classList.add('active-focus');
+  document.getElementById('blurBg').style.display = 'block';
+  document.body.style.overflow = 'hidden';
+}
+
+function closeActiveGame() {
+  if (activeGameBlock) {
+    activeGameBlock.classList.remove('active-focus');
+    activeGameBlock = null;
+  }
+  document.getElementById('blurBg').style.display = 'none';
+  document.body.style.overflow = 'auto';
+}
+
+// QUIZ SYSTEM
+let currentQuestionIndex = 0;
+let quizScoreCounter = 0;
+const totalQuestions = document.querySelectorAll('.quiz-q-block').length;
+
+function qAns(btn, correct) {
+  const block = btn.closest('.quiz-q-block');
+  if (block.dataset.answered) return;
+  block.dataset.answered = '1';
+  
+  btn.classList.add(correct ? 'correct' : 'wrong');
+  block.querySelectorAll('.q-opt').forEach(o => o.classList.add('locked'));
+  
+  if (!correct) {
+    block.querySelectorAll('.q-opt').forEach(o => {
+      if (o.getAttribute('onclick').includes('true')) o.classList.add('correct');
+    });
+  }
+  
+  if (correct) quizScoreCounter++;
+  
+  setTimeout(() => {
+    block.classList.remove('active-q');
+    currentQuestionIndex++;
+    
+    const progressFill = document.getElementById('qProgress');
+    progressFill.style.width = ((currentQuestionIndex / totalQuestions) * 100) + '%';
+    
+    const nextBlock = document.querySelector(`.quiz-q-block[data-q="${currentQuestionIndex + 1}"]`);
+    if (nextBlock) {
+      nextBlock.classList.add('active-q');
+    } else {
+      showQuizFinalScore();
+    }
+  }, 1200);
+}
+
+function showQuizFinalScore() {
+  const scoreBox = document.getElementById('quizScore');
+  scoreBox.style.display = 'block';
+  scoreBox.style.padding = '20px';
+  scoreBox.style.borderRadius = '12px';
+  scoreBox.style.marginTop = '15px';
+  scoreBox.style.textAlign = 'center';
+  scoreBox.style.fontWeight = '800';
+  
+  if (quizScoreCounter >= 8) {
+    scoreBox.style.background = 'rgba(16,185,129,0.15)';
+    scoreBox.style.border = '1px solid #10b981';
+    scoreBox.style.color = '#10b981';
+    scoreBox.textContent = `Գերազանց արդյունք՝ ${quizScoreCounter} / ${totalQuestions} — Դուք հրաշալի տիրապետում եք նյութին։`;
+  } else if (quizScoreCounter >= 5) {
+    scoreBox.style.background = 'rgba(245,158,11,0.15)';
+    scoreBox.style.border = '1px solid #f59e0b';
+    scoreBox.style.color = '#f59e0b';
+    scoreBox.textContent = `Լավ արդյունք՝ ${quizScoreCounter} / ${totalQuestions} — Բավարար է, բայց արժե կրկնել որոշ կանոններ։`;
+  } else {
+    scoreBox.style.background = 'rgba(239,68,68,0.15)';
+    scoreBox.style.border = '1px solid #ef4444';
+    scoreBox.style.color = '#ef4444';
+    scoreBox.textContent = `Արդյունք՝ ${quizScoreCounter} / ${totalQuestions} — Խորհուրդ է տրվում նորից վերանայել ուսումնական մոդուլները։`;
+  }
+  document.getElementById('quizRetryBtn').style.display = 'inline-flex';
+}
+
+function resetQuiz() {
+  currentQuestionIndex = 0;
+  quizScoreCounter = 0;
+  document.getElementById('qProgress').style.width = '0%';
+  document.getElementById('quizScore').style.display = 'none';
+  document.getElementById('quizRetryBtn').style.display = 'none';
+  
+  document.querySelectorAll('.quiz-q-block').forEach((block, idx) => {
+    delete block.dataset.answered;
+    block.classList.remove('active-q');
+    if (idx === 0) block.classList.add('active-q');
+    block.querySelectorAll('.q-opt').forEach(o => {
+      o.classList.remove('locked', 'correct', 'wrong');
+    });
+  });
+}
+
+// SCENARIOS
+function scnAnswer(n, btn, type) {
+  const card = document.getElementById('scn'+n);
+  if(card.dataset.done) return;
+  card.dataset.done='1';
+  const fb=document.getElementById('fb'+n);
+  fb.style.display='block';
+  card.style.borderColor=type==='good'?'rgba(16,185,129,0.5)':type==='bad'?'rgba(239,68,68,0.5)':'rgba(245,158,11,0.5)';
+}
+
+// CLASSIFICATION (DRAG & DROP)
+let draggedId = null;
+function dstart(e) {
+  draggedId = e.target.id;
+  e.target.classList.add('dragging');
+  e.dataTransfer.setData('text/plain', e.target.id);
+}
+
+function ddrop(e, col) {
+  e.preventDefault();
+  e.currentTarget.classList.remove('over');
+  const id = e.dataTransfer.getData('text/plain') || draggedId;
+  const draggedElement = document.getElementById(id);
+  if (!draggedElement) return;
+
+  draggedElement.classList.remove('dragging');
+  
+  const d = document.createElement('div');
+  d.className = 'dropped-item';
+  d.textContent = draggedElement.textContent;
+  d.id = "dropped_" + id;
+  d.dataset.originId = id;
+  d.dataset.placedIn = col;
+  d.dataset.correctCat = draggedElement.dataset.cat;
+  
+  e.currentTarget.appendChild(d);
+  draggedElement.style.display = 'none';
+  draggedId = null;
+}
+
+function checkDD() {
+  const droppedItems = document.querySelectorAll('.dropped-item');
+  let correctCount = 0;
+  const totalItems = document.querySelectorAll('.dd-item').length;
+  
+  if (droppedItems.length === 0) {
+    document.getElementById('ddResult').textContent = "Խնդրում ենք նախ տեղափոխել քարտերը սյունակների մեջ։";
+    document.getElementById('ddResult').style.color = "#f59e0b";
+    return;
+  }
+
+  droppedItems.forEach(item => {
+    if (item.dataset.placedIn === item.dataset.correctCat) {
+      item.classList.remove('wrong-placed');
+      item.classList.add('correct-placed');
+      correctCount++;
+    } else {
+      item.classList.remove('correct-placed');
+      item.classList.add('wrong-placed');
+    }
+  });
+  
+  const d = document.getElementById('ddResult');
+  if (correctCount === totalItems) {
+    d.textContent = `Արդյունք՝ ${correctCount} / ${totalItems} — Բոլորը ճիշտ են։ Գերազանց է։`;
+    d.style.color = '#10b981';
+  } else {
+    d.textContent = `Արդյունք՝ ${correctCount} / ${totalItems} — Որոշ քարտեր սխալ սյունակում են։ Սխալները նշված են կարմիրով։`;
+    d.style.color = '#ef4444';
+  }
+}
+
+function resetDD() {
+  document.querySelectorAll('.dropped-item').forEach(el => el.remove());
+  document.querySelectorAll('.dd-item').forEach(el => {
+    el.style.display = 'block';
+    delete el.dataset.placed;
+  });
+  const d = document.getElementById('ddResult');
+  d.textContent = "";
+}
+
+// GAME 5: PROMPT DOCTOR LOGIC (5 HIGH-QUALITY ACADEMIC TASKS)
+const doctorTasks = [
+  {
+    prompt: "«Գրիր ռեֆերատ Մատենադարանի մասին»",
+    correct: "Role",
+    opts: [
+      { key: "Role", text: "Role (Դեր) — Սահմանված չէ, թե ում անունից պետք է գրի ԱԲ-ն" },
+      { key: "Context", text: "Context (Համատեքստ) — Տրված չէ պատմական կոնկրետ ժամանակաշրջանը" },
+      { key: "Audience", text: "Audience (Լսարան) — Պարզ չէ, թե ում համար է նախատեսված ռեֆերատը" }
+    ],
+    fb: "Ճիշտ է։ Դերի սահմանումը (օրինակ՝ «Դու հայագետ-պատմաբան ես») ԱԲ-ին թույլ է տալիս խուսափել մակերեսային տեքստից:"
+  },
+  {
+    prompt: "«Բացատրիր Chain of Thought տեխնիկան սովորական ոճով, առանց բարդ տերմինների»",
+    correct: "Audience",
+    opts: [
+      { key: "Length", text: "Length (Ծավալ) — Նշված չէ բառերի քանակը" },
+      { key: "Audience", text: "Audience (Լսարան) — Պետք է հստակեցնել թիրախային խումբը (օրինակ՝ ԵՊՀ 1-ին կուրսի ուսանողի համար)" },
+      { key: "Examples", text: "Examples (Օրինակներ) — Բացակայում է ֆիզիկայի կոնտեքստը" }
+    ],
+    fb: "Ճիշտ է։ «Սովորական ոճով» արտահայտությունը անորոշ է, լսարանի հստակեցումը տալիս է լավագույն պարզությունը։"
+  },
+  {
+    prompt: "«Դու ակադեմիական խորհրդատու ես։ Վերլուծիր այս տեքստը և ուղղիր սխալները»",
+    correct: "Format",
+    opts: [
+      { key: "Role", text: "Role (Դեր) — Բացակայում է խորհրդատուի կարգավիճակը" },
+      { key: "Format", text: "Format (Ձևաչափ) — Տրված չէ, թե ինչ տեսքով ներկայացնել ուղղումները (օրինակ՝ աղյուսակով կամ ցանկով)" },
+      { key: "Context", text: "Context (Համատեքստ) — Նշված չէ թեման" }
+    ],
+    fb: "Ճիշտ է։ Առանց ձևաչափի սահմանման ԱԲ-ն կարող է ամբողջ տեքստը վերաշարադրել, ինչը դժվարացնում է սխալների համեմատումը։"
+  },
+  {
+    prompt: "«Գրիր 5 էջանոց հոդված արհեստական բանականության էթիկայի մասին բարձրագույն կրթության մեջ»",
+    correct: "Examples",
+    opts: [
+      { key: "Length", text: "Length (Ծավալ) — Չկա էջերի կամ բառերի քանակ" },
+      { key: "Examples", text: "Examples (Օրինակներ) — Պակասում են կոնկրետ կրթական օրինակներ (օրինակ՝ գրագողության դեպքեր)" },
+      { key: "Role", text: "Role (Դեր) — Բացակայում է էթիկայի թեման" }
+    ],
+    fb: "Ճիշտ է։ Օրինակների ավելացումը (Few-shot) օգնում է ԱԲ-ին հասկանալ ձեր ակնկալած գիտական խորությունը։"
+  },
+  {
+    prompt: "«Համառոտ ամփոփիր այս նյութը 3 նախադասությամբ»",
+    correct: "Context",
+    opts: [
+      { key: "Context", text: "Context (Համատեքստ) — Նշված չէ, թե որն է հիմնական նպատակը կամ ինչ տեքստ է ամփոփվում" },
+      { key: "Length", text: "Length (Ծավալ) — Բացակայում է նախադասությունների սահմանափակումը" },
+      { key: "Audience", text: "Audience (Լսարան) — Բացակայում է 3 թվանշանը" }
+    ],
+    fb: "Ճիշտ է։ Լիարժեք համատեքստ տալը (թե ինչու է պետք ամփոփումը) ԱԲ-ին թույլ է տալիս ընդգծել ամենակարևոր ակադեմիական կետերը։"
+  }
+];
+let currentDoctorIdx = 0;
+let doctorScore = 0;
+
+function checkDoctorAns(btn, selectedKey) {
+  const task = doctorTasks[currentDoctorIdx];
+  const fbBox = document.getElementById('doctorFeedback');
+  
+  document.querySelectorAll('#doctorOpts .q-opt').forEach(o => o.classList.add('locked'));
+  
+  if (selectedKey === task.correct) {
+    btn.classList.add('correct');
+    fbBox.textContent = task.fb;
+    fbBox.style.color = "#10b981";
+    doctorScore++;
+  } else {
+    btn.classList.add('wrong');
+    fbBox.textContent = "Ոչ, դա չէր գլխավոր բացթողումը։";
+    fbBox.style.color = "#ef4444";
+    document.querySelectorAll('#doctorOpts .q-opt').forEach(o => {
+      if (o.getAttribute('onclick').includes(`'${task.correct}'`)) o.classList.add('correct');
+    });
+  }
+  document.getElementById('doctorNextBtn').style.display = 'inline-flex';
+}
+
+function nextDoctorTask() {
+  currentDoctorIdx++;
+  document.getElementById('doctorProgress').style.width = ((currentDoctorIdx / doctorTasks.length) * 100) + '%';
+  
+  if (currentDoctorIdx < doctorTasks.length) {
+    const task = doctorTasks[currentDoctorIdx];
+    document.getElementById('docPromptCard').textContent = task.prompt;
+    document.getElementById('doctorFeedback').textContent = "";
+    document.getElementById('doctorNextBtn').style.display = 'none';
+    
+    const optsContainer = document.getElementById('doctorOpts');
+    optsContainer.innerHTML = "";
+    task.opts.forEach(o => {
+      const b = document.createElement('button');
+      b.className = 'q-opt';
+      b.setAttribute('onclick', `checkDoctorAns(this, '${o.key}')`);
+      b.textContent = o.text;
+      optsContainer.appendChild(b);
+    });
+  } else {
+    showDoctorFinalResult();
+  }
+}
+
+function showDoctorFinalResult() {
+  document.getElementById('doctorMainBox').style.display = 'none';
+  const sBox = document.getElementById('doctorScoreBox');
+  sBox.style.display = 'block';
+  sBox.style.background = doctorScore >= 4 ? 'rgba(16,185,129,0.15)' : 'rgba(239,68,68,0.15)';
+  sBox.style.border = '1px solid ' + (doctorScore >= 4 ? '#10b981' : '#ef4444');
+  sBox.style.color = doctorScore >= 4 ? '#10b981' : '#ef4444';
+  sBox.innerHTML = `🏁 Խաղի ավարտ<br>Ձեր ճիշտ պատասխանների քանակը՝ ${doctorScore} / ${doctorTasks.length}`;
+  document.getElementById('doctorResetBtn').style.display = 'inline-flex';
+}
+
+function resetDoctorGame() {
+  currentDoctorIdx = 0;
+  doctorScore = 0;
+  document.getElementById('doctorProgress').style.width = '20%';
+  document.getElementById('doctorMainBox').style.display = 'block';
+  document.getElementById('doctorScoreBox').style.display = 'none';
+  document.getElementById('doctorResetBtn').style.display = 'none';
+  nextDoctorTask();
+  currentDoctorIdx = 0;
+  document.getElementById('doctorProgress').style.width = '20%';
+}
+
+// GAME 6: FACT HUNTER LOGIC (5 FIXED & RELEVANT TASKS)
+const hunterStatements = [
+  { text: "ԵՊՀ-ն հիմնադրվել է 1919 թվականին և հանդիսանում է Հայաստանի մայր բուհը։", isFact: true, fb: "✅ Իրական Փաստ է: Այն հիմնադրվել է 1919թ. մայիսի 16-ին:" },
+  { text: "ԱԲ-ի առաջարկած յուրաքանչյուր գիտական հղում և URL հասցե միշտ գոյություն ունի և ճշգրիտ է։", isFact: false, fb: "❌ Հալյուցինացիա է: ԱԲ-ն հաճախ հորինում է կեղծ գիտական աղբյուրներ, որոնք պետք է ստուգել գրադարաններում:" },
+  { text: "SIFT մեթոդաբանության Trace տառը նշանակում է գտնել պնդման բնօրինակ ակունքն ու համատեքստը։", isFact: true, fb: "✅ Իրական Փաստ է: Trace-ը (հետագծումը) օգնում է տեսնել, թե որտեղից է ծագել տեղեկությունը:" },
+  { text: "Արհեստական բանականությունը ունի սեփական գիտակցություն և երբեք չի սխալվում ֆակտոլոգիական հարցերում։", isFact: false, fb: "❌ Հալյուցինացիա է: ԱԲ-ն չունի գիտակցություն, այն վիճակագրական մոդել է և հակված է սխալվելու:" },
+  { text: "CLEAR ստուգաթերթի E տառը հուշում է հրահանգի մեջ ներառել օրինակներ (Examples)՝ ավելի ճշգրիտ արդյունք ստանալու համար։", isFact: true, fb: "✅ Իրական Փաստ է: Օրինակներ տալը (Few-shot prompting) կտրուկ բարձրացնում է ԱԲ-ի պատասխանի որակը:" }
+];
+let currentHunterIdx = 0;
+let hunterScore = 0;
+
+function hunterVote(vote) {
+  const statement = hunterStatements[currentHunterIdx];
+  const fbBox = document.getElementById('hunterFeedback');
+  
+  document.getElementById('hunterActionBtns').style.pointerEvents = 'none';
+  
+  if (vote === statement.isFact) {
+    fbBox.textContent = "🎉 Ճիշտ է։ " + statement.fb;
+    fbBox.style.color = "#10b981";
+    hunterScore++;
+  } else {
+    fbBox.textContent = "😢 Սխալ է։ " + statement.fb;
+    fbBox.style.color = "#ef4444";
+  }
+  document.getElementById('hunterNextBtn').style.display = 'inline-flex';
+}
+
+function nextHunterTask() {
+  currentHunterIdx++;
+  document.getElementById('hunterProgress').style.width = ((currentHunterIdx / hunterStatements.length) * 100) + '%';
+  document.getElementById('hunterFeedback').textContent = "";
+  document.getElementById('hunterNextBtn').style.display = 'none';
+  document.getElementById('hunterActionBtns').style.pointerEvents = 'auto';
+  
+  if (currentHunterIdx < hunterStatements.length) {
+    document.getElementById('hunterCard').textContent = hunterStatements[currentHunterIdx].text;
+  } else {
+    showHunterFinalResult();
+  }
+}
+
+function showHunterFinalResult() {
+  document.getElementById('hunterMainBox').style.display = 'none';
+  const sBox = document.getElementById('hunterScoreBox');
+  sBox.style.display = 'block';
+  sBox.style.background = hunterScore >= 4 ? 'rgba(16,185,129,0.15)' : 'rgba(239,68,68,0.15)';
+  sBox.style.border = '1px solid ' + (hunterScore >= 4 ? '#10b981' : '#ef4444');
+  sBox.style.color = hunterScore >= 4 ? '#10b981' : '#ef4444';
+  sBox.innerHTML = `🏁 Խաղի ավարտ<br>Ձեր ճիշտ պատասխանների քանակը՝ ${hunterScore} / ${hunterStatements.length}`;
+  document.getElementById('hunterResetBtn').style.display = 'inline-flex';
+}
+
+function resetHunter() {
+  currentHunterIdx = 0;
+  hunterScore = 0;
+  document.getElementById('hunterProgress').style.width = '20%';
+  document.getElementById('hunterMainBox').style.display = 'block';
+  document.getElementById('hunterScoreBox').style.display = 'none';
+  document.getElementById('hunterResetBtn').style.display = 'none';
+  document.getElementById('hunterCard').textContent = hunterStatements[0].text;
+  document.getElementById('hunterFeedback').textContent = "";
+  document.getElementById('hunterActionBtns').style.pointerEvents = 'auto';
+}
+</script>
+</body>
+</html>

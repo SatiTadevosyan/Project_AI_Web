@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Մեր մասին — ԱԲ կրթություն</title>
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+.page-hero-about {
+  padding: 140px 0 80px;
+  background: radial-gradient(ellipse at 70% 30%, rgba(212,160,23,0.2) 0%, transparent 55%),
+              radial-gradient(ellipse at 10% 70%, rgba(108,63,201,0.2) 0%, transparent 50%),
+              linear-gradient(180deg, #0f1b3d 0%, #1a2d5a 100%);
+  text-align: center;
+}
+
+.page-hero-about .badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  border-radius: 50px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: rgba(212,160,23,0.15);
+  color: var(--gold2);
+  border: 1px solid rgba(212,160,23,0.3);
+  margin-bottom: 24px;
+}
+
+.page-hero-about h1 {
+  font-size: clamp(2rem,4.5vw,3.6rem);
+  font-weight: 900;
+  line-height: 1.15;
+  color: white;
+  margin-bottom: 18px;
+}
+
+.page-hero-about p {
+  font-size: 1.05rem;
+  color: rgba(255,255,255,0.7);
+  max-width: 650px;
+  line-height: 1.75;
+  margin: 0 auto;
+}
+
+/* ՎԻԴԵՈՅԻ ԲԱԺՆԻ ՈՃԵՐԸ */
+.video-sec {
+  padding: 40px 0 10px;
+  text-align: center;
+}
+
+.video-wrapper {
+  max-width: 800px;
+  margin: 0 auto;
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 12px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+}
+
+.video-wrapper video {
+  width: 100%;
+  display: block;
+  border-radius: 14px;
+  outline: none;
+}
+
+.content-sec {
+  padding: 80px 0;
+}
+
+.content-grid {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 30px;
+  margin-top: 40px;
+}
+
+.info-card {
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 26px;
+  text-align: left;
+}
+
+.info-card h3 {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--gold2);
+  margin-bottom: 12px;
+}
+
+.info-card p,
+.info-card li {
+  color: rgba(255,255,255,0.7);
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+.info-card ul {
+  margin-top: 10px;
+  padding-left: 18px;
+}
+
+.audience-row {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 20px;
+  margin-top: 40px;
+}
+
+.aud-card {
+  background: linear-gradient(135deg, rgba(108,63,201,0.15), rgba(139,92,246,0.08));
+  border: 1px solid rgba(108,63,201,0.3);
+  border-radius: 14px;
+  padding: 26px;
+  text-align: center;
+}
+
+.aud-icon {
+  font-size: 2.5rem;
+  margin-bottom: 10px;
+}
+
+.aud-title {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: #fff;
+}
+
+.aud-desc {
+  font-size: 0.9rem;
+  color: rgba(255,255,255,0.65);
+  margin-top: 6px;
+  line-height: 1.5;
+}
+
+.goals-list {
+  margin-top: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.goal-item {
+  display: flex;
+  gap: 14px;
+  padding: 18px;
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  text-align: left;
+}
+
+.goal-num {
+  width: 34px;
+  height: 34px;
+  background: var(--gold2);
+  color: black;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.goal-text {
+  color: rgba(255,255,255,0.75);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+@media(max-width:768px){
+  .content-grid,
+  .audience-row {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<nav id="navbar">
+  <div class="nav-brand">
+    <div class="nav-brand-icon">ԱԲ</div>
+    ԱԲ կրթություն
+  </div>
+
+  <ul class="nav-links" id="navMenu">
+    <li><a class="nav-link" href="index.html">Գլխավոր</a></li>
+    <li><a class="nav-link active" href="about.html">Մեր մասին</a></li>
+    <li><a class="nav-link" href="usumnakan.html">Ուսումնական</a></li>
+    <li><a class="nav-link" href="khagher.html">Խաղեր</a></li>
+    <li><a class="nav-link" href="kap.html">Կապ</a></li>
+  </ul>
+
+  <button class="nav-cta" onclick="location.href='usumnakan.html'">Սկսել ուսուցումը</button>
+  <button class="nav-toggle" id="navToggle" aria-label="menu">☰</button>
+</nav>
+
+<section class="page-hero-about">
+  <div class="container">
+    <div class="badge">ԵՊՀ · 2026 · Նոր կրթական ծրագիր</div>
+
+    <h1>ԱԲ կրթական ծրագիր</h1>
+
+    <p>
+      ԵՊՀ-ի նոր ուսումնական ծրագիր, որը սովորեցնում է արհեստական բանականության
+      գործիքների պատասխանատու և արդյունավետ կիրառումը կրթության մեջ։
+    </p>
+  </div>
+</section>
+
+<section class="video-sec">
+  <div class="container">
+    <div class="video-wrapper">
+      <video controls preload="metadata">
+        <source src="About video.mov" type="video/mp4">
+        <source src="About video.mov" type="video/quicktime">
+        Ձեր բրաուզերը չի աջակցում տեսահոլովակների նվագարկումը։
+      </video>
+    </div>
+  </div>
+</section>
+
+<section class="content-sec">
+  <div class="container">
+
+    <p class="section-tag">Ծրագրի մասին</p>
+    <h2 class="sec-title">Ինչ է սովորեցնում այս ծրագիրը</h2>
+
+    <div class="content-grid">
+
+      <div class="info-card">
+        <h3>Ծրագրի նպատակ</h3>
+        <p>
+          Այս ուսումնական ծրագիրը ներկայացնում է արհեստական բանականության գործիքների
+          կիրառումը կրթական միջավայրում՝ շեշտադրելով պատասխանատու, քննադատական և
+          էթիկական օգտագործումը։
+        </p>
+      </div>
+
+      <div class="info-card">
+        <h3>Ինչ կսովորես</h3>
+        <ul>
+          <li>Ակադեմիական ազնվություն և ԱԲ</li>
+          <li>Հրահանգագիտություն (Prompt Engineering)</li>
+          <li>ԱԲ էթիկա և կրթական ուղեցույց</li>
+          <li>Քննադատական մտածողություն</li>
+          <li>ԱԲ-ի սխալների և «հալյուցինացիաների» ճանաչում</li>
+          <li>Տեղեկության ստուգման մեթոդներ (SIFT)</li>
+        </ul>
+      </div>
+
+      <div class="info-card">
+        <h3>Ծրագրի կառուցվածք</h3>
+        <ul>
+          <li>Մոդուլ 1 — Ակադեմիական ազնվություն</li>
+          <li>Մոդուլ 2 — Հրահանգագիտություն</li>
+          <li>Մոդուլ 3 — ԱԲ էթիկա և ուղեցույց</li>
+          <li>Ինտերակտիվ խաղեր</li>
+          <li>Գործնական առաջադրանքներ</li>
+          <li>Ինքնագնահատման թեստեր</li>
+        </ul>
+      </div>
+
+      <div class="info-card">
+        <h3>Արդյունք</h3>
+        <p>
+          Ծրագրի ավարտին սովորողները կունենան հմտություններ՝ ԱԲ գործիքները
+          արդյունավետ օգտագործելու, քննադատաբար վերլուծելու և ճիշտ որոշումներ
+          կայացնելու համար։
+        </p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section class="content-sec">
+  <div class="container">
+
+    <p class="section-tag">Թիրախային խումբ</p>
+    <h2 class="sec-title">Ովքեր կարող են մասնակցել</h2>
+
+    <div class="audience-row">
+
+      <div class="aud-card">
+        <div class="aud-icon">🎓</div>
+        <div class="aud-title">Ուսանողներ</div>
+        <div class="aud-desc">Բուհերի և դպրոցների սովորողներ, ովքեր ցանկանում են հասկանալ ԱԲ-ի ճիշտ կիրառումը։</div>
+      </div>
+
+      <div class="aud-card">
+        <div class="aud-icon">👩‍🏫</div>
+        <div class="aud-title">Դասախոսներ</div>
+        <div class="aud-desc">Մանկավարժներ, ովքեր ցանկանում են ինտեգրել ԱԲ իրենց դասապրոցեսում։</div>
+      </div>
+
+      <div class="aud-card">
+        <div class="aud-icon">🔬</div>
+        <div class="aud-title">Հետազոտողներ</div>
+        <div class="aud-desc">Գիտական ոլորտի մասնագետներ, ովքեր ուսումնասիրում են ԱԲ-ի էթիկան և մեթոդաբանությունը։</div>
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+<section class="content-sec">
+  <div class="container">
+
+    <p class="section-tag">Արդյունքներ</p>
+    <h2 class="sec-title">Ինչ կստանաս ավարտին</h2>
+
+    <div class="goals-list">
+
+      <div class="goal-item">
+        <div class="goal-num">1</div>
+        <div class="goal-text">Կկարողանաս արդյունավետ օգտագործել ԱԲ գործիքները կրթական և աշխատանքային միջավայրում։</div>
+      </div>
+
+      <div class="goal-item">
+        <div class="goal-num">2</div>
+        <div class="goal-text">Կհասկանաս ակադեմիական ազնվության հիմնական սկզբունքները։</div>
+      </div>
+
+      <div class="goal-item">
+        <div class="goal-num">3</div>
+        <div class="goal-text">Կսովորես ստեղծել որակյալ և արդյունավետ հրահանգներ (prompts)։</div>
+      </div>
+
+      <div class="goal-item">
+        <div class="goal-num">4</div>
+        <div class="goal-text">Կզարգացնես քննադատական մտածողություն և տեղեկատվության ստուգման հմտություններ։</div>
+      </div>
+
+      <div class="goal-item">
+        <div class="goal-num">5</div>
+        <div class="goal-text">Կհասկանաս ԱԲ-ի էթիկական և պատասխանատու օգտագործման կարևորությունը։</div>
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+<footer>
+  <div class="footer-inner" style="display: flex; justify-content: space-between; align-items: center; max-width: 1000px; margin: 0 auto; padding: 0 40px;">
+    <div class="footer-brand">ԱԲ կրթություն · ԵՊՀ · 2026</div>
+    <div class="footer-links" style="display: flex; gap: 20px;">
+      <a href="index.html" style="color: rgba(255,255,255,0.5); text-decoration: none; font-size: 0.85rem;">Գլխավոր</a>
+      <a href="about.html" style="color: #fff; text-decoration: none; font-size: 0.85rem;">Մեր մասին</a>
+      <a href="usumnakan.html" style="color: rgba(255,255,255,0.5); text-decoration: none; font-size: 0.85rem;">Ուսումնական</a>
+      <a href="khagher.html" style="color: rgba(255,255,255,0.5); text-decoration: none; font-size: 0.85rem;">Խաղեր</a>
+      <a href="kap.html" style="color: rgba(255,255,255,0.5); text-decoration: none; font-size: 0.85rem;">Կապ</a>
+    </div>
+  </div>
+  <div class="footer-copy" style="text-align: center; margin-top: 20px; font-size: 0.78rem; color: rgba(255,255,255,0.3); border-top: 1px solid rgba(255,255,255,0.05); padding-top: 15px;">
+    © 2026 ԵՊՀ · Խումբ 3 · ailiteracy3@tef.am
+  </div>
+</footer>
+
+<script src="nav.js"></script>
+</body>
+</html>
