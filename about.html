@@ -63,6 +63,14 @@
   overflow: hidden;
 }
 
+.video-wrapper iframe {
+  width: 100%;
+  height: 450px;
+  display: block;
+  border: none;
+  border-radius: 12px;
+}
+
 .video-wrapper video {
   width: 100%;
   display: block;
@@ -222,11 +230,7 @@
 <section class="video-sec">
   <div class="container">
     <div class="video-wrapper">
-      <video controls preload="metadata">
-        <source src="About video.mov" type="video/mp4">
-        <source src="About video.mov" type="video/quicktime">
-        Ձեր բրաուզերը չի աջակցում տեսահոլովակների նվագարկումը։
-      </video>
+      <iframe src="https://drive.google.com/file/d/1fsyJ23pzBz9hq4w-sDifbvdao4yYJWLO/preview" allow="autoplay" allowfullscreen></iframe>
     </div>
   </div>
 </section>
